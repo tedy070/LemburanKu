@@ -1,0 +1,2117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+    <title>Lemburan</title>
+    <link rel="icon" type="image/svg+xml" href="icon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#4f46e5">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+        *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+        input, select, textarea { font-size: 16px !important; }
+        .fld-wrap { zoom: 0.82; }
+        body{
+            font-family:'Inter',sans-serif;
+            background:#f8fafc;
+            margin:0;padding:0;
+            min-height:100vh;
+            display:flex;
+            justify-content:center;
+        }
+        #app-wrap{
+            width:100%;
+            min-height:100vh;
+            background:#f8fafc;
+            position:relative;
+            overflow-x:hidden;
+        }
+        header#app-header{
+            position:fixed;
+            top:0;left:0;right:0;
+            z-index:200;
+            background:#ffffff;
+            border-bottom:1px solid #e2e8f0;
+            color:#0f172a;
+            padding:12px 16px;
+            padding-top:max(12px,env(safe-area-inset-top));
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            gap:10px;
+            box-shadow:0 1px 8px rgba(15,23,42,.06);
+        }
+        nav#app-nav{
+            position:fixed;
+            bottom:0;left:0;right:0;
+            z-index:200;
+            background:#ffffff;
+            border-top:1px solid #e2e8f0;
+            box-shadow:0 -2px 10px rgba(15,23,42,.06);
+            padding:0;
+            padding-bottom:env(safe-area-inset-bottom);
+            display:flex;
+            justify-content:space-around;
+            align-items:stretch;
+        }
+        #main-area{
+            padding-top:60px;
+            padding-bottom:80px;
+        }
+        ::-webkit-scrollbar{width:4px;height:4px;}
+        ::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px;}
+        .glass-card{background:#fff;box-shadow:0 1px 8px rgba(15,23,42,.06);}
+        .modal-wrap{
+            display:none;
+            position:fixed;inset:0;
+            z-index:300;
+            background:rgba(15,23,42,0.5);
+            align-items:flex-end;
+            justify-content:center;
+            backdrop-filter:blur(4px);
+            -webkit-backdrop-filter:blur(4px);
+        }
+        .modal-wrap:not(.hidden){display:flex;}
+        .modal-wrap.hidden{display:none!important;}
+        .modal-box{
+            background:#fff;
+            width:100%;max-width:560px;
+            border-radius:20px 20px 0 0;
+            max-height:95vh;
+            max-height:95dvh;
+            display:flex;flex-direction:column;
+            animation:slideUp .3s cubic-bezier(.32,0,.67,0);
+        }
+        .modal-box-notes-frozen {
+            max-height: none !important;
+            height: var(--notes-frozen-h, 92vh);
+            overflow: hidden;
+        }
+        @media(min-width:640px){
+            .modal-wrap{align-items:center;}
+            .modal-box{border-radius:18px;}
+            .modal-box-notes-frozen { height: var(--notes-frozen-h, 90vh); }
+        }
+        @keyframes lbPop{from{transform:scale(.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+        @keyframes slideUp{from{transform:translateY(100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+        .modal-hdr{flex-shrink:0;padding:13px 16px 12px;}
+        /* Baris tombol Simpan/Batal di tiap form supaya SELALU terlihat walau form-nya
+           panjang dan discroll — nempel di bawah area scroll (bukan ikut kescroll ke
+           bawah), tetap di dalam form supaya submit tetap jalan normal. */
+        .form-actions-sticky{
+            position:sticky;
+            bottom:0;
+            background:#fff;
+            z-index:5;
+            box-shadow:0 -6px 14px -6px rgba(15,23,42,.10);
+        }
+        .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px;border:none;background:none;cursor:pointer;color:#64748b;transition:color .15s;font-family:inherit;min-width:56px;}
+        #app-nav .nav-btn{--nc:#4f46e5;position:relative;flex:1;min-width:0;padding:11px 0 9px;gap:4px;color:#6b6560;transition:color .15s;}
+        #app-nav .nav-btn[data-target="aktivitas"]{--nc:#0284c7;}
+        #app-nav .nav-btn[data-target="lemburan"]{--nc:#7c3aed;}
+        #app-nav .nav-btn[data-target="schedule"]{--nc:#d97706;}
+        #app-nav .nav-btn[data-target="lainnya"]{--nc:#e11d48;}
+        #app-nav .nav-btn span{font-size:9.5px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;}
+        #app-nav .nav-btn.active{color:var(--nc);}
+        #app-nav .nav-btn.active::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--nc);}
+        #app-nav .nav-btn-center.active::before{display:none;}
+        #app-nav .nav-fab-in span{font-size:8.5px;font-weight:700;line-height:1;color:#fff;}
+        .nav-fab-ring{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:66px;height:66px;border-radius:50%;background:#fff;box-shadow:0 6px 16px rgba(79,70,229,.28);display:flex;align-items:center;justify-content:center;transition:transform .18s ease;}
+        .nav-fab-in{width:58px;height:58px;flex-direction:column;gap:3px;border-radius:50%;background:linear-gradient(135deg,#4f46e5,#7c3aed);display:flex;align-items:center;justify-content:center;color:#fff;}
+        .nav-btn-center.active .nav-fab-ring{transform:translateX(-50%) scale(1.07);box-shadow:0 8px 20px rgba(124,58,237,.4);}
+        #view-catatan .form-actions-sticky{bottom:calc(76px + env(safe-area-inset-bottom));}
+        #view-aktivitas,#view-schedule{padding-bottom:72px;}
+        .dc-head{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;}
+        .dc-nav{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:#0f172a;margin-bottom:8px;}
+        .dc-nav button{width:32px;height:28px;border:none;border-radius:8px;background:#f1f5f9;font-size:18px;cursor:pointer;}
+        .dc-mode{border:none;border-radius:7px;padding:4px 10px;font:700 11px inherit;font-family:inherit;background:#f1f5f9;color:#64748b;cursor:pointer;}
+        .dc-bars{position:relative;display:flex;align-items:flex-end;gap:4px;height:130px;overflow-x:auto;}
+        .dc-col{flex:1 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%;cursor:pointer;}
+        .dc-col span,.dc-col b{font-size:9px;font-weight:700;color:#94a3b8;}
+        .dc-col i{width:100%;border-radius:5px 5px 2px 2px;background:var(--c);opacity:.45;}
+        .dc-col.on i{opacity:1;}.dc-col.on b,.dc-col.on span{color:var(--c);}
+        /* ── Batang & bar 3D ── */
+        .dc-col i,.bar3d{position:relative;margin-top:5px;}
+        .dc-col i{width:calc(100% - 5px);margin-right:5px;border-radius:0;}
+        .bar3d{width:calc(100% - 5px);margin-right:5px;background:var(--c);}
+        .dc-col i::before,.bar3d::before{content:"";position:absolute;left:0;top:-5px;width:100%;height:5px;background:var(--c);filter:brightness(1.35);transform-origin:bottom;transform:skewX(-45deg);}
+        .dc-col i::after,.bar3d::after{content:"";position:absolute;right:-5px;top:0;width:5px;height:100%;background:var(--c);filter:brightness(.65);transform-origin:left;transform:skewY(-45deg);}
+        .dc-col i.nol::before,.dc-col i.nol::after{display:none;}
+        .tabung{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,0) 45%,rgba(0,0,0,.28));box-shadow:0 2px 3px rgba(0,0,0,.18);}
+        .set-chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;}
+        .set-chip{flex-shrink:0;border:1px solid #e2e8f0;background:#fff;color:#64748b;border-radius:99px;padding:8px 16px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+        .set-chip.on,.dc-mode.on{background:#4f46e5;border-color:#4f46e5;color:#fff;}
+        .more-title{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6b6560;padding:0 8px 8px;}
+        .more-grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;}
+        .more-item{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:10px;border:none;background:none;border-radius:16px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:600;color:#26201d;text-align:left;}
+        .more-item svg{flex-shrink:0;color:var(--c);}
+        .more-item:active,.more-item:hover{background:#f4f2f0;}
+        .more-item.active{color:var(--c);}
+        .more-item.active{background:var(--bg);}
+        .nav-btn span{font-size:9px;font-weight:700;letter-spacing:.02em;}
+        .station-toggle{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;gap:3px;}
+        .stn-btn{flex:1;padding:7px 8px;border-radius:7px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border:none;cursor:pointer;color:#64748b;background:transparent;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;font-family:inherit;}
+        .stn-btn.inc{background:#4f46e5;color:#fff;box-shadow:0 2px 6px rgba(79,70,229,.3);}
+        .stn-btn.out{background:#0ea5e9;color:#fff;box-shadow:0 2px 6px rgba(14,165,233,.3);}
+        .stn-btn.lin{background:#8b5cf6;color:#fff;box-shadow:0 2px 6px rgba(139,92,246,.3);}
+        .stn-btn.prd{background:#f59e0b;color:#fff;box-shadow:0 2px 6px rgba(245,158,11,.3);}
+        .bdg{font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+        .bdg-in{background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;}
+        .bdg-out{background:#e0f2fe;color:#0369a1;border:1px solid #bae6fd;}
+        .bdg-line{background:#f5f3ff;color:#6d28d9;border:1px solid #ddd6fe;}
+        .bdg-prod{background:#fffbeb;color:#92400e;border:1px solid #fde68a;}
+        input.fld, select.fld, textarea.fld,
+        input[class~="fld"], select[class~="fld"], textarea[class~="fld"] {
+            font-weight: 600;
+            color: #334155;
+        }
+        .fld{width:100%;padding:7px 10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;outline:none;font-family:inherit;transition:border-color .15s;}
+        .fld:focus{border-color:#818cf8;background:#fff;}
+        .fld[readonly]{background:#f1f5f9;color:#94a3b8;cursor:not-allowed;}
+        .fld-sky[readonly]{background:#f0f9ff;color:#0369a1;border-color:#bae6fd;}
+        input[type="date"].fld, input[type="time"].fld {
+            -webkit-appearance: none;
+            appearance: none;
+            font-weight: 600;
+            color: #334155;
+            line-height: normal;
+            min-height: unset;
+        }
+        #sc-date { font-weight: 600; color: #334155; }
+        .filter-wrap {
+            display:flex;flex-wrap:wrap;gap:7px;align-items:center;
+        }
+        .filter-wrap input, .filter-wrap select {
+            font-weight: 600;
+            color: #334155;
+            padding: 8px 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            outline: none;
+            font-family: inherit;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        /* Select filter (Sumber/Nama Part/Jenis Cacat/Disposisi/dst) di iOS Safari
+           otomatis melebar mengikuti teks OPSI TERPANJANG di dalamnya (bukan
+           mengikuti sisa ruang baris), jadi kalau dibiarkan flex biasa tiap select
+           jatuh ke barisnya sendiri-sendiri dan terlihat menumpuk vertikal. Dibatasi
+           max-width 50% + teks dipotong "…" supaya rapi 2 kolom di layar sempit. */
+        .filter-wrap select {
+            flex: 1 1 140px;
+            min-width: 0;
+            max-width: calc(50% - 4px);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+        .filter-wrap input[type="date"] {
+            flex: 0 1 128px;
+        }
+        .filter-wrap div[style*="position:relative"] input {
+            padding: 8px 10px 8px 30px !important;
+            width: 100% !important;
+        }
+        .modal-form .fld {
+            padding: 7px 10px;
+        }
+        .modal-form {
+            overflow-y:auto;
+            -webkit-overflow-scrolling:touch;
+            overscroll-behavior:contain;
+            flex:1;
+            padding:14px;
+            display:flex;flex-direction:column;gap:11px;
+            padding-bottom:max(14px,env(safe-area-inset-bottom));
+        }
+        .lbl{display:block;font-size:9px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px;}
+        .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+        table{border-collapse:collapse;width:100%;}
+        th,td{padding:9px 12px;white-space:nowrap;font-size:11px;}
+        thead th{background:#f8fafc;font-size:9px;font-weight:800;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e2e8f0;position:sticky;top:0;z-index:2;}
+        tbody tr{border-bottom:1px solid #f1f5f9;}
+        tbody tr:hover{background:#fafafa;}
+        .content-view{display:block;}
+        .content-view.hidden{display:none!important;}
+        @keyframes tUp{from{transform:translateY(14px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+        @keyframes tOut{from{opacity:1;}to{opacity:0;}}
+        .t-in{animation:tUp .18s ease-out forwards;}
+        .t-out{animation:tOut .18s ease-out forwards;}
+        .skel{background:linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%);background-size:200%;animation:sk 1.2s infinite;}
+        @keyframes sk{0%{background-position:200%}100%{background-position:-200%}}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .spin{display:inline-block;animation:spin .7s linear infinite;}
+        .photo-drop{border:2px dashed #e2e8f0;border-radius:12px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafc;}
+        .photo-drop:hover,.photo-drop.drag-over{border-color:#818cf8;background:#eef2ff;}
+        .photo-thumb{width:68px;height:68px;object-fit:cover;border-radius:8px;border:2px solid #e2e8f0;}
+        .disp-btn{padding:10px;border-radius:9px;font-size:11px;font-weight:700;border:2px solid;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;transition:all .18s;}
+        .disp-btn.selected{transform:scale(1.04);box-shadow:0 0 0 3px currentColor;}
+
+        /* ── GANTI LINK FOTO: panel inline di detail perbandingan ── */
+        .pb-url-edit-wrap {
+            display:none;
+            margin-top:5px;
+            gap:5px;
+            align-items:center;
+        }
+        .pb-url-edit-wrap.open { display:flex; }
+        .pb-url-edit-wrap input {
+            flex:1;
+            padding:6px 9px;
+            border:1px solid #818cf8;
+            border-radius:8px;
+            font-size:12px;
+            font-family:inherit;
+            font-weight:600;
+            color:#334155;
+            background:#fff;
+            outline:none;
+        }
+        .pb-url-save-btn {
+            padding:6px 11px;
+            background:#4f46e5;
+            color:#fff;
+            border:none;
+            border-radius:7px;
+            font-size:11px;
+            font-weight:700;
+            cursor:pointer;
+            white-space:nowrap;
+            font-family:inherit;
+        }
+    </style>
+<style>#login *{box-sizing:border-box;margin:0}#login{font-family:Inter,system-ui,sans-serif;background:#312e81;color:#0f172a;min-height:100dvh;display:flex;flex-direction:column;max-width:420px;margin:auto}#login header{color:#fff;text-align:center;padding:28px 20px 22px}#login #jam{font-size:52px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-2px}#login #tgl{color:#c7d2fe;font-size:13px}#login main{flex:1;background:#fff;border-radius:26px 26px 0 0;padding:24px 22px calc(24px + env(safe-area-inset-bottom));text-align:center}#login h1{font-size:19px;margin-bottom:4px}#login p{color:#64748b;font-size:13px;margin-bottom:16px}#login label{display:block;text-align:left;font-size:12px;font-weight:700;margin-bottom:10px}#login input{display:block;width:100%;margin-top:5px;padding:13px;border:1.5px solid #cbd5e1;border-radius:12px;font:inherit;font-size:16px}#login input:focus,#login button:focus-visible{outline:3px solid #818cf8;outline-offset:1px}#login button{font:inherit;cursor:pointer}#login .utama{width:100%;padding:14px;border:0;border-radius:12px;background:#4f46e5;color:#fff;font-weight:700;margin-top:6px}#login .link{background:none;border:0;color:#4f46e5;font-weight:700;font-size:13px;padding:14px}#login .orang{display:flex;align-items:center;gap:12px;width:100%;padding:12px;margin-bottom:8px;background:#fff;border:1.5px solid #e2e8f0;border-radius:14px;font-weight:700;text-align:left}#login .av{width:40px;height:40px;border-radius:50%;background:#eef2ff;color:#3730a3;display:grid;place-items:center;text-transform:uppercase}#login #titik{display:flex;gap:14px;justify-content:center;margin:6px 0 10px}#login #titik i{width:14px;height:14px;border-radius:50%;border:2px solid #4f46e5}#login #titik i.isi{background:#4f46e5}#login #pad{display:grid;grid-template-columns:repeat(3,68px);gap:10px 22px;justify-content:center}#login #pad button{height:60px;border-radius:50%;border:0;background:#f1f5f9;font-size:22px;font-weight:700}#login #pad button:active{background:#c7d2fe}#login #pad .kecil{font-size:13px;background:none}#login #pesan{min-height:20px;color:#be123c;font-size:13px;font-weight:600;margin-bottom:6px}#login [hidden]{display:none!important}#login{background:#eef1f9;color:#0f2154}#login main{background:none;border-radius:0;display:flex;flex-direction:column;justify-content:center}#login #foto{width:92px;height:92px;border-radius:50%;margin:0 auto 14px;background:#0f2154;color:#fff;display:grid;place-items:center;font-size:38px;font-weight:800;text-transform:uppercase;box-shadow:0 12px 30px #2b6fd640}#login #pin h1{font-size:28px}#login #titik{gap:28px;margin:8px 0}#login #titik i{width:18px;height:18px;border-color:#2b6fd6}#login #titik i.isi{background:#2b6fd6}#login #pesanPin{color:#be123c;font-size:13px;min-height:22px}#login #pad{grid-template-columns:repeat(3,minmax(0,92px));gap:12px}#login #pad button{height:64px;border-radius:18px;background:#f7f9fd;color:#0f2154;font-size:24px;touch-action:manipulation}#login #pin .link{display:block;margin:auto;padding:10px}#login #pin .link:first-of-type{margin-top:12px}
+
+#login{position:fixed;inset:0;z-index:2000;max-width:none;overflow:auto;background:#eef1f9}#login main{width:100%;max-width:420px;margin:auto;flex:1 0 auto}
+body:not(.masuk) #app-wrap{visibility:hidden}
+#login[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="login">
+<main>
+  <section id="cepat" hidden>
+    <h1>Masuk cepat</h1><p>Pilih nama Anda</p>
+    <div id="daftarOrang"></div>
+    <button class="link" onclick="lgBuka('masuk')">Pakai akun lain</button>
+  </section>
+
+  <section id="pin" hidden>
+    <div id="foto"></div>
+    <h1>Lemburan</h1><p>Masukkan PIN untuk lanjut<br><small id="halo"></small></p>
+    <div id="titik"><i></i><i></i><i></i><i></i></div>
+    <div id="pesanPin" role="alert"></div>
+    <div id="pad"></div>
+    <button class="link" onclick="alert('Hubungi admin untuk reset PIN.')">Lupa PIN?</button>
+    <button class="link" onclick="lgBuka('cepat')">Ganti user</button>
+  </section>
+
+  <form id="form" hidden onsubmit="lgKirim(event)">
+    <h1 id="judul"></h1><p id="ket"></p>
+    <label>Username<input id="u" autocomplete="username" autocapitalize="none" required></label>
+    <label>PIN (4 angka)<input id="p1" type="password" inputmode="numeric" maxlength="4" required></label>
+    <label id="ulang">Ulangi PIN<input id="p2" type="password" inputmode="numeric" maxlength="4"></label>
+    <label id="undang">Kode undangan<input id="kode" autocomplete="off"></label>
+    <div id="pesan" role="alert"></div>
+    <button class="utama" id="aksi"></button>
+    <button type="button" class="link" id="alih"></button>
+  </form>
+
+</main>
+</div>
+<div id="app-wrap">
+<header id="app-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+        <div style="background:#4f46e5;padding:8px 9px;border-radius:12px;"><i class="fas fa-business-time" style="font-size:15px;color:#fff;"></i></div>
+        <div style="font-size:15px;font-weight:900;">Lemburan</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;">
+        <div id="sync-badge" style="display:flex;align-items:center;gap:5px;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:8px;padding:5px 8px;">
+            <span id="sync-dot" style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block;flex-shrink:0;"></span>
+            <span id="sync-text" style="font-size:9px;font-weight:700;color:#64748b;">Memuat…</span>
+        </div>
+        <button onclick="manualRefresh()" style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;padding:7px 9px;border-radius:8px;cursor:pointer;"><i id="refresh-icon" class="fas fa-rotate-right" style="font-size:12px;"></i></button>
+        <button onclick="toggleAudio()" style="background:#f1f5f9;border:1px solid #e2e8f0;color:#64748b;padding:7px 9px;border-radius:8px;cursor:pointer;"><i id="audio-icon" class="fas fa-volume-up" style="font-size:12px;color:#34d399;"></i></button>
+    </div>
+</header>
+<div id="offline-banner" style="display:none;background:#fef3c7;border-bottom:1px solid #fde68a;color:#92400e;font-size:10px;font-weight:700;padding:7px 14px;align-items:center;gap:7px;">
+    <i class="fas fa-wifi" style="font-size:11px;"></i>
+    <span id="offline-banner-text">Offline — menampilkan data terakhir tersimpan</span>
+</div>
+<main id="main-area"><div style="padding:14px 14px 0;max-width:1280px;margin:0 auto;">
+<div id="view-lemburan" class="content-view">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:14px;border:1px solid #e2e8f0;margin-bottom:10px;">
+        <div><div style="font-size:14px;font-weight:900;color:#0f172a;">Lemburan</div><div style="font-size:11px;color:#64748b;margin-top:2px;">Klik tanggal di kalender untuk lihat detail lembur.</div></div>
+    </div>
+
+<!-- Chart lembur per bulan (lipat) -->
+    <div class="glass-card" style="border-radius:14px;border:1px solid #e2e8f0;margin-bottom:10px;overflow:hidden;">
+        <button type="button" onclick="lbChartToggle()" style="width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:none;cursor:pointer;font-family:inherit;text-align:left;">
+            <span style="width:32px;height:32px;border-radius:9px;background:#eef2ff;color:#4f46e5;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-chart-column" style="font-size:14px;"></i></span>
+            <span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Lembur per Bulan</span><span id="lb-chart-sum" style="display:block;font-size:11px;color:#64748b;margin-top:1px;"></span></span>
+            <i id="lb-chart-chev" class="fas fa-chevron-down" style="font-size:13px;color:#94a3b8;transition:transform .2s;"></i>
+        </button>
+        <div id="lb-chart-body" style="display:none;padding:0 14px 14px;">
+            <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+                <div style="display:flex;background:#f1f5f9;border-radius:9px;padding:3px;gap:2px;">
+                    <button type="button" id="lb-chart-t-jam" onclick="lbChartSetMode('jam')" style="border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Jam</button>
+                    <button type="button" id="lb-chart-t-rp" onclick="lbChartSetMode('rp')" style="border:none;border-radius:7px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;">Rp</button>
+                </div>
+            </div>
+            <div id="lb-chart-bars" style="display:flex;align-items:flex-end;gap:5px;height:130px;"></div>
+            <div id="lb-chart-lbl" style="display:flex;gap:5px;margin-top:5px;"></div>
+            <div style="font-size:10px;color:#94a3b8;margin-top:8px;text-align:center;">Ketuk batang untuk memindahkan kalender ke bulan itu</div>
+        </div>
+    </div>
+
+<button type="button" id="lb-fab-add" onclick="openLemburModal(null)" aria-label="Tambah Lembur" style="position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:150;width:56px;height:56px;border-radius:50%;border:none;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(79,70,229,.4);"><i class="fas fa-plus"></i></button>
+
+    <!-- Kalender -->
+    <div class="glass-card" style="border-radius:14px;padding:14px;border:1px solid #e2e8f0;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <button type="button" onclick="lbChangeMonth(-1)" style="background:#f1f5f9;border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;color:#475569;"><i class="fas fa-chevron-left"></i></button>
+            <div id="lb-cal-title" style="font-size:13px;font-weight:800;color:#0f172a;text-transform:capitalize;">-</div>
+            <button type="button" onclick="lbChangeMonth(1)" style="background:#f1f5f9;border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;color:#475569;"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:4px;">
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#f43f5e;">M</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">S</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">S</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">R</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">K</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#94a3b8;">J</div>
+            <div style="text-align:center;font-size:9px;font-weight:800;color:#f43f5e;">S</div>
+        </div>
+        <div id="lb-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;"></div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:10px;font-size:9px;color:#64748b;font-weight:600;">
+            <div id="lb-leg-hari" style="display:contents;"></div>
+            <div style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;background:#818cf8;display:inline-block;"></span> Ada lembur</div>
+            <div style="display:flex;align-items:center;gap:4px;"><span style="width:9px;height:9px;border-radius:3px;border:1.5px solid #4f46e5;display:inline-block;"></span> Hari ini</div>
+        </div>
+        <div id="lb-cal-info" style="display:none;margin-top:10px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:8px 10px;font-size:11px;font-weight:600;color:#475569;line-height:1.5;"></div>
+    </div>
+
+    <!-- Ringkasan Bulan Ini -->
+    <div class="glass-card" style="border-radius:14px;padding:14px;border:1px solid #e2e8f0;margin-bottom:10px;">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
+            <div style="text-align:center;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;">Total Jam Kerja</div>
+                <div id="lb-sum-durasi" style="font-size:18px;font-weight:900;color:#64748b;margin-top:3px;">0.0</div>
+                <div style="font-size:9px;color:#94a3b8;">jam</div>
+                <div id="lb-sum-durasi-delta" style="font-size:9px;font-weight:700;margin-top:2px;display:none;align-items:center;justify-content:center;gap:3px;"></div>
+            </div>
+            <div style="text-align:center;border-left:1px dashed #e2e8f0;border-right:1px dashed #e2e8f0;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;">Total Jam Lembur</div>
+                <div id="lb-sum-lembur" style="font-size:18px;font-weight:900;color:#4f46e5;margin-top:3px;">0.0</div>
+                <div style="font-size:9px;color:#94a3b8;">jam</div>
+                <div id="lb-sum-lembur-delta" style="font-size:9px;font-weight:700;margin-top:2px;display:none;align-items:center;justify-content:center;gap:3px;"></div>
+            </div>
+            <div style="text-align:center;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.04em;">Estimasi Hasil Lemburan</div>
+                <div id="lb-sum-upah" style="font-size:15px;font-weight:900;color:#059669;margin-top:3px;">Rp 0</div>
+                <div id="lb-sum-upah-delta" style="font-size:9px;font-weight:700;margin-top:2px;display:none;align-items:center;justify-content:center;gap:3px;"></div>
+            </div>
+        </div>
+        <div id="lb-sum-entri" style="text-align:center;font-size:9.5px;color:#94a3b8;font-weight:600;margin-top:10px;padding-top:8px;border-top:1px dashed #f1f5f9;">0 entri</div>
+    </div>
+
+    <!-- Daftar lembur -->
+    <div class="glass-card" style="border-radius:14px;overflow:hidden;border:1px solid #e2e8f0;">
+        <div style="background:#f8fafc;padding:10px 14px;border-bottom:1px solid #e2e8f0;">
+            <span style="font-size:10px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:.05em;">Daftar Lembur — Bulan Ini</span>
+        </div>
+        <div class="tbl-wrap" style="max-height:44vh;"><table><thead><tr><th style="text-align:center;width:34px;">No</th><th style="padding-left:14px;">Tanggal</th><th>Jam</th><th>Jenis</th><th style="text-align:center;">Durasi</th><th style="text-align:center;">Jam Lembur</th><th style="text-align:center;">Gaji/Jam</th><th>Hasil Lemburan</th><th style="min-width:110px;">Catatan</th><th style="text-align:center;">Aksi</th></tr></thead><tbody id="lb-tbody"></tbody></table></div>
+    </div>
+</div>
+<div id="view-pengaturan" class="content-view hidden"><div style="display:flex;flex-direction:column;gap:8px;">
+<button type="button" data-grup="lembur" onclick="openLemburKalkulator()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span style="width:38px;height:38px;border-radius:11px;background:#eef2ff;color:#4338ca;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;"><i class="fas fa-calculator"></i></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Kalkulator Lembur</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Hitung estimasi jam lembur dan hasilnya tanpa menyimpan data.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
+<button type="button" data-grup="lembur" onclick="openLemburPengaturan()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span style="width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;"><i class="fas fa-gear"></i></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Pengaturan Lembur</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Gaji default, nama dan warna watermark foto, bahasa lokasi.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
+<button type="button" onclick="keluar()" style="width:100%;padding:13px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;">Keluar</button>
+</div></div>
+</div></main>
+<nav id="app-nav">
+    <button class="nav-btn active" data-target="lemburan" onclick="switchTab('lemburan')"><i class="fas fa-business-time" style="font-size:20px;"></i><span>Lembur</span></button>
+    <button class="nav-btn" data-target="pengaturan" onclick="switchTab('pengaturan')"><i class="fas fa-gear" style="font-size:20px;"></i><span>Pengaturan</span></button>
+</nav>
+</div>
+<div id="modal-lembur" class="modal-wrap hidden">
+<div class="modal-box">
+    <div class="modal-hdr" style="background:#312e81;color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;"><div style="background:#4338ca;padding:5px 6px;border-radius:7px;font-size:11px;"><i class="fas fa-business-time"></i></div><span id="modal-lembur-title" style="font-weight:700;font-size:13px;">Input Lembur</span></div>
+        <button onclick="closeLemburModal()" style="background:none;border:none;color:#c7d2fe;cursor:pointer;font-size:17px;line-height:1;padding:4px;">×</button>
+    </div>
+    <form id="form-lembur" class="modal-form" onsubmit="submitLembur(event)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="lbl">Tanggal *</label><input type="date" id="lb-tanggal" class="fld" required oninput="lbAutoJenisHari();lbCalcPreview();"></div>
+            <div><label class="lbl">Jenis Hari *</label>
+                <select id="lb-jenis" class="fld" onchange="lbCalcPreview()">
+                    <option value="kerja">Hari Kerja (Weekday)</option>
+                    <option value="libur">Libur / Weekend / Nasional</option>
+                </select>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="lbl">Jam Mulai *</label><input type="time" id="lb-jam-mulai" class="fld" required oninput="lbCalcPreview()"></div>
+            <div><label class="lbl">Jam Selesai *</label><input type="time" id="lb-jam-selesai" class="fld" required oninput="lbCalcPreview()"></div>
+        </div>
+        <div>
+            <label class="lbl">Istirahat (menit)</label>
+            <input type="number" id="lb-istirahat" class="fld" placeholder="0" min="0" oninput="lbCalcPreview()">
+        </div>
+
+        <div>
+            <label class="lbl" style="margin-bottom:6px;display:block;">Dasar Perhitungan Gaji</label>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <button type="button" id="lb-gmode-jam-btn" onclick="setGajiMode('lb','jam')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid #4f46e5;background:#4f46e5;color:#fff;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;">Per Jam</button>
+                <button type="button" id="lb-gmode-bulan-btn" onclick="setGajiMode('lb','bulan')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;">Per Bulan (UMK)</button>
+            </div>
+            <div id="lb-gaji-jam-wrap">
+                <input type="text" inputmode="numeric" id="lb-gaji-jam" class="fld" placeholder="Gaji per jam (Rp)" oninput="formatRibuan(this);lbCalcPreview();">
+            </div>
+            <div id="lb-gaji-bulan-wrap" style="display:none;">
+                <input type="text" inputmode="numeric" id="lb-gaji-bulan" class="fld" placeholder="Gaji bulanan / UMK (Rp)" oninput="formatRibuan(this);syncGajiBulanan('lb');">
+                <div style="font-size:9px;color:#94a3b8;margin-top:5px;line-height:1.4;">Gaji per jam dihitung otomatis = Gaji Bulanan ÷ 173 (sesuai Kepmenakertrans No.102/2004 &amp; PP No.35/2021) → <b id="lb-gaji-jam-hasil" style="color:#4338ca;">Rp 0</b>/jam</div>
+            </div>
+        </div>
+
+        <!-- Foto Bukti -->
+        <div>
+            <label class="lbl">Foto Bukti Lembur (Opsional)</label>
+            <div style="margin-bottom:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:9px 10px;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:11px;font-weight:700;color:#374151;margin:0;">
+                    <input type="checkbox" id="lb-watermark-aktif" onchange="lbToggleWatermark()" style="width:16px;height:16px;flex-shrink:0;">
+                    Tempel watermark ke foto (jam, tanggal, nama, lokasi)
+                </label>
+                <div id="lb-watermark-nama-wrap" style="display:none;margin-top:8px;">
+                    <input type="text" id="lb-watermark-nama" class="fld" placeholder="Nama Karyawan" maxlength="60" oninput="lbSetNamaKaryawan(this.value);lbApplyWatermark();">
+                    <div id="lb-watermark-status" style="font-size:9px;color:#94a3b8;margin-top:4px;min-height:12px;"></div>
+                </div>
+            </div>
+            <div id="lb-photo-area" class="photo-drop" style="cursor:default;"><i class="fas fa-camera" style="font-size:22px;color:#94a3b8;display:block;margin-bottom:8px;"></i><div style="font-size:11px;font-weight:600;color:#64748b;margin-bottom:10px;">Pilih sumber foto</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;"><button type="button" onclick="lbOpenCamera()" style="padding:9px 6px;border:1.5px solid #c7d2fe;border-radius:9px;background:#eef2ff;color:#4338ca;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-camera"></i> Kamera</button><button type="button" onclick="document.getElementById('lb-photo-input-gallery').click()" style="padding:9px 6px;border:1.5px solid #bbf7d0;border-radius:9px;background:#f0fdf4;color:#15803d;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-image"></i> Galeri</button></div><div style="font-size:9px;color:#94a3b8;margin-top:8px;">JPG, PNG — maks. 5MB</div></div>
+            <input type="file" id="lb-photo-input-camera" accept="image/*" capture="environment" style="display:none;" onchange="lbHandlePhotoSelect(event)">
+            <input type="file" id="lb-photo-input-gallery" accept="image/*" style="display:none;" onchange="lbHandlePhotoSelect(event)">
+            <!-- Kamera custom: live preview + watermark real-time. Dipakai supaya
+                 watermark (jam/tanggal/nama/lokasi) sudah kelihatan di viewfinder
+                 SEBELUM jepret, bukan cuma ditempel sesudahnya. -->
+            <div id="lb-camera-modal" style="display:none;position:fixed;inset:0;z-index:600;background:#000;flex-direction:column;">
+                <div style="position:relative;flex:1;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#000;">
+                    <video id="lb-cam-video" autoplay playsinline muted style="max-width:100%;max-height:100%;width:100%;height:auto;display:block;"></video>
+                    <canvas id="lb-cam-overlay" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;"></canvas>
+                    <button type="button" onclick="lbCloseCamera()" aria-label="Tutup kamera" style="position:absolute;top:14px;left:14px;width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,0.55);border:none;color:#fff;font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="fas fa-xmark"></i></button>
+                    <button type="button" onclick="lbSwitchCameraFacing()" aria-label="Ganti kamera" style="position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(15,23,42,0.55);border:none;color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;"><i class="fas fa-arrows-rotate"></i></button>
+                </div>
+                <div style="padding:18px 0 26px;display:flex;align-items:center;justify-content:center;background:#000;">
+                    <button type="button" onclick="lbCaptureCameraPhoto()" aria-label="Jepret" style="width:66px;height:66px;border-radius:50%;background:#fff;border:4px solid rgba(255,255,255,0.35);cursor:pointer;"></button>
+                </div>
+            </div>
+            <div id="lb-photo-preview" style="display:none;margin-top:8px;gap:8px;flex-wrap:wrap;align-items:center;"><img id="lb-photo-thumb" class="photo-thumb" src="" alt="preview"><button type="button" onclick="lbClearPhoto()" style="background:#fff1f2;border:1px solid #fecdd3;color:#be123c;padding:5px 10px;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;"><i class="fas fa-xmark"></i> Hapus Foto</button></div>
+        </div>
+
+        <div><label class="lbl">Catatan (Opsional)</label><input type="text" id="lb-catatan" class="fld" placeholder="Keterangan lembur…"></div>
+
+        <div id="lb-preview" style="background:#f8fafc;border:1px dashed #c7d2fe;border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:9px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+                <div><div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Durasi Kerja</div><div id="lb-out-jam" style="font-size:13px;font-weight:800;color:#64748b;">0.0 jam</div></div>
+                <div><div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Jam Lembur</div><div id="lb-out-ekv" style="font-size:13px;font-weight:800;color:#4f46e5;">0.0 jam</div></div>
+            </div>
+            <div style="border-top:1px dashed #c7d2fe;padding-top:9px;text-align:center;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Hasil Lemburan</div>
+                <div id="lb-out-upah" style="font-size:24px;font-weight:900;color:#059669;">Rp 0</div>
+            </div>
+        </div>
+        <div style="font-size:9px;color:#94a3b8;line-height:1.4;">"Jam Lembur" dihitung dengan pengali sesuai Kepmenakertrans No.102/2004: jam ke-1 ×1.5 &amp; jam berikutnya ×2 di hari kerja (contoh: durasi 2 jam → 1×1.5 + 1×2 = <b>3,5 jam lembur</b>); di hari libur/nasional 8 jam pertama ×2 &amp; selebihnya ×3. "Hasil Lemburan" = Jam Lembur × Gaji/Jam. Kalkulator ini hanya menghitung total lemburan yang diperoleh — data yang tersimpan tetap berdasarkan jam mulai/selesai yang diinput.</div>
+
+        <div id="lb-del-section" class="hidden" style="border-top:1px solid #f1f5f9;padding-top:10px;"><button type="button" id="lb-del-btn" class="fld" style="background:#fff1f2;border-color:#fecdd3;color:#be123c;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;"><i class="fas fa-trash-alt"></i> Hapus Lembur Ini</button></div>
+        <div class="form-actions-sticky" style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid #f1f5f9;"><button type="submit" id="lb-submit-btn" style="width:100%;background:#4f46e5;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;"><i class="fas fa-floppy-disk"></i> Simpan</button><button type="button" onclick="closeLemburModal()" class="fld" style="width:100%;padding:10px;cursor:pointer;color:#475569;font-weight:700;text-align:center;">Batal</button></div>
+    </form>
+</div>
+</div>
+<div id="modal-lembur-kalkulator" class="modal-wrap hidden">
+<div class="modal-box">
+    <div class="modal-hdr" style="background:#312e81;color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;"><div style="background:#4338ca;padding:5px 6px;border-radius:7px;font-size:11px;"><i class="fas fa-calculator"></i></div><span style="font-weight:700;font-size:13px;">Kalkulator Lembur</span></div>
+        <button type="button" onclick="closeLemburKalkulator()" style="background:none;border:none;color:#c7d2fe;cursor:pointer;font-size:17px;line-height:1;padding:4px;">×</button>
+    </div>
+    <div class="modal-form">
+        <div style="font-size:10px;color:#94a3b8;background:#f8fafc;border:1px dashed #e2e8f0;border-radius:9px;padding:8px 10px;">Kalkulator ini hanya untuk mengecek estimasi — hasilnya <b>tidak tersimpan</b>. Kalau mau dicatat, pakai tombol "Tambah Lembur".</div>
+        <div>
+            <label class="lbl">Jenis Hari</label>
+            <select id="lbk-jenis" class="fld" onchange="lbkCalc()">
+                <option value="kerja">Hari Kerja (Weekday)</option>
+                <option value="libur">Libur / Weekend / Nasional</option>
+            </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div><label class="lbl">Jam Mulai</label><input type="time" id="lbk-jam-mulai" class="fld" oninput="lbkCalc()"></div>
+            <div><label class="lbl">Jam Selesai</label><input type="time" id="lbk-jam-selesai" class="fld" oninput="lbkCalc()"></div>
+        </div>
+        <div>
+            <label class="lbl">Istirahat (menit)</label>
+            <input type="number" id="lbk-istirahat" class="fld" placeholder="0" min="0" oninput="lbkCalc()">
+        </div>
+
+        <div>
+            <label class="lbl" style="margin-bottom:6px;display:block;">Dasar Perhitungan Gaji</label>
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+                <button type="button" id="lbk-gmode-jam-btn" onclick="setGajiMode('lbk','jam')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid #4f46e5;background:#4f46e5;color:#fff;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;">Per Jam</button>
+                <button type="button" id="lbk-gmode-bulan-btn" onclick="setGajiMode('lbk','bulan')" style="flex:1;padding:7px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;">Per Bulan (UMK)</button>
+            </div>
+            <div id="lbk-gaji-jam-wrap">
+                <input type="text" inputmode="numeric" id="lbk-gaji-jam" class="fld" placeholder="Gaji per jam (Rp)" oninput="formatRibuan(this);lbkCalc();">
+            </div>
+            <div id="lbk-gaji-bulan-wrap" style="display:none;">
+                <input type="text" inputmode="numeric" id="lbk-gaji-bulan" class="fld" placeholder="Gaji bulanan / UMK (Rp)" oninput="formatRibuan(this);syncGajiBulanan('lbk');">
+                <div style="font-size:9px;color:#94a3b8;margin-top:5px;line-height:1.4;">Gaji per jam dihitung otomatis = Gaji Bulanan ÷ 173 (sesuai Kepmenakertrans No.102/2004 &amp; PP No.35/2021) → <b id="lbk-gaji-jam-hasil" style="color:#4338ca;">Rp 0</b>/jam</div>
+            </div>
+        </div>
+        <div id="lbk-preview" style="background:#f8fafc;border:1px dashed #c7d2fe;border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:9px;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;">
+                <div><div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Durasi Kerja</div><div id="lbk-out-jam" style="font-size:13px;font-weight:800;color:#64748b;">0.0 jam</div></div>
+                <div><div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Jam Lembur</div><div id="lbk-out-ekv" style="font-size:13px;font-weight:800;color:#4f46e5;">0.0 jam</div></div>
+            </div>
+            <div style="border-top:1px dashed #c7d2fe;padding-top:9px;text-align:center;">
+                <div style="font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Hasil Lemburan</div>
+                <div id="lbk-out-upah" style="font-size:24px;font-weight:900;color:#059669;">Rp 0</div>
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:10px;border-top:1px solid #f1f5f9;">
+            <button type="button" onclick="lbkReset()" class="fld" style="width:auto;padding:9px 16px;cursor:pointer;color:#475569;font-weight:700;"><i class="fas fa-rotate-left"></i> Reset</button>
+            <button type="button" onclick="closeLemburKalkulator()" style="background:#4f46e5;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;"><i class="fas fa-check"></i> Selesai</button>
+        </div>
+    </div>
+</div>
+</div>
+<div id="modal-lembur-pengaturan" class="modal-wrap hidden">
+<div class="modal-box">
+    <div class="modal-hdr" style="background:#334155;color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:8px;"><div style="background:#475569;padding:5px 6px;border-radius:7px;font-size:11px;"><i class="fas fa-gear"></i></div><span style="font-weight:700;font-size:13px;">Pengaturan Lembur</span></div>
+        <button type="button" onclick="closeLemburPengaturan()" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:17px;line-height:1;padding:4px;">×</button>
+    </div>
+    <div class="modal-form">
+        <div style="font-size:10px;color:#94a3b8;background:#f8fafc;border:1px dashed #e2e8f0;border-radius:9px;padding:8px 10px;">Nilai di sini tersimpan otomatis di HP ini dan akan mengisi form Tambah Lembur & watermark foto — tidak perlu ketik ulang tiap kali input lembur.</div>
+
+        <div>
+            <label class="lbl">Gaji Bulanan / UMK Default (Rp)</label>
+            <input type="text" inputmode="numeric" id="pgt-gaji-bulan" class="fld" placeholder="Contoh: 3.500.000" oninput="formatRibuan(this)">
+        </div>
+        <div>
+            <label class="lbl">Gaji per Jam Default (Rp)</label>
+            <input type="text" inputmode="numeric" id="pgt-gaji-jam" class="fld" placeholder="Contoh: 20.231" oninput="formatRibuan(this)">
+            <div style="font-size:9px;color:#94a3b8;margin-top:4px;">Isi salah satu saja juga tidak masalah — form Tambah Lembur akan otomatis pakai yang sesuai dengan mode (Per Jam/Per Bulan) yang dipilih.</div>
+        </div>
+
+        <div style="border-top:1px solid #f1f5f9;margin-top:2px;padding-top:12px;">
+            <label class="lbl">Label / Nama untuk Watermark Foto</label>
+            <input type="text" id="pgt-nama" class="fld" placeholder="Nama Karyawan" maxlength="60">
+            <div style="font-size:9px;color:#94a3b8;margin-top:4px;">Akan tampil di watermark foto lembur sebagai "签到打卡-Nama Anda".</div>
+        </div>
+
+        <div>
+            <label class="lbl">Warna Teks Watermark</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <input type="color" id="pgt-warna" value="#ffffff" style="width:44px;height:38px;border:1px solid #e2e8f0;border-radius:8px;cursor:pointer;padding:2px;background:#fff;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <button type="button" onclick="pgtSetWarna('#ffffff')" title="Putih" style="width:26px;height:26px;border-radius:50%;background:#ffffff;border:1.5px solid #cbd5e1;cursor:pointer;"></button>
+                    <button type="button" onclick="pgtSetWarna('#facc15')" title="Kuning" style="width:26px;height:26px;border-radius:50%;background:#facc15;border:1.5px solid #cbd5e1;cursor:pointer;"></button>
+                    <button type="button" onclick="pgtSetWarna('#22d3ee')" title="Cyan" style="width:26px;height:26px;border-radius:50%;background:#22d3ee;border:1.5px solid #cbd5e1;cursor:pointer;"></button>
+                    <button type="button" onclick="pgtSetWarna('#000000')" title="Hitam" style="width:26px;height:26px;border-radius:50%;background:#000000;border:1.5px solid #cbd5e1;cursor:pointer;"></button>
+                </div>
+            </div>
+        </div>
+
+        <div>
+            <label class="lbl">Bahasa Teks Lokasi Watermark</label>
+            <select id="pgt-bahasa-lokasi" class="fld">
+                <option value="id">Bahasa Indonesia</option>
+                <option value="en">Inggris (English)</option>
+                <option value="zh-CN">Mandarin (中文)</option>
+                <option value="ms">Melayu</option>
+                <option value="ja">Jepang (日本語)</option>
+                <option value="ko">Korea (한국어)</option>
+            </select>
+            <div style="font-size:9px;color:#94a3b8;margin-top:4px;">Cuma mengubah bahasa baris lokasi (nama jalan/kelurahan/kota) di watermark foto — jam, tanggal, dan label nama tidak berubah.</div>
+        </div>
+
+        <div class="form-actions-sticky" style="display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid #f1f5f9;">
+            <button type="button" onclick="simpanLemburPengaturan()" style="width:100%;background:#4f46e5;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:inherit;"><i class="fas fa-floppy-disk"></i> Simpan</button>
+            <button type="button" onclick="closeLemburPengaturan()" class="fld" style="width:100%;padding:10px;cursor:pointer;color:#475569;font-weight:700;text-align:center;">Batal</button>
+        </div>
+    </div>
+</div>
+</div>
+<div id="modal-lembur-detail" class="modal-wrap hidden" style="align-items:center;padding:20px;" onclick="if(event.target===this)closeLemburDetailModal()">
+<div class="modal-box" style="max-width:360px;border-radius:22px;max-height:80vh;overflow:hidden;animation:lbPop .22s ease-out;box-shadow:0 20px 50px rgba(15,23,42,.35);">
+    <div style="position:relative;background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:18px 16px 16px;text-align:center;flex-shrink:0;">
+        <button type="button" id="lb-detail-add" aria-label="Tambah lembur" onclick="const d=lbSelectedDate;closeLemburDetailModal();openLemburModal(d)" style="display:none;position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;border:none;background:#fff;color:#4f46e5;font-size:15px;cursor:pointer;align-items:center;justify-content:center;"><i class="fas fa-plus"></i></button>
+        <button onclick="closeLemburDetailModal()" aria-label="Tutup" style="position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.18);border:none;color:#fff;cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;"><i class="fas fa-xmark"></i></button>
+        <div id="lb-detail-day" style="font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#c7d2fe;">-</div>
+        <div id="lb-detail-date" style="font-size:22px;font-weight:900;letter-spacing:-.3px;margin-top:2px;">-</div>
+    </div>
+    <div class="modal-form" style="display:flex;flex-direction:column;gap:12px;padding:14px;">
+        <div id="lb-detail-info" style="border-radius:11px;padding:10px 12px;font-size:12px;font-weight:600;line-height:1.5;"></div>
+        <div id="lb-detail-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </div>
+</div>
+</div>
+<div id="toasts" style="position:fixed;bottom:78px;right:12px;z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:260px;"></div>
+<div id="confirm-modal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:10000;align-items:center;justify-content:center;padding:20px;">
+    <div style="background:#fff;border-radius:16px;max-width:340px;width:100%;padding:22px 20px 18px;box-shadow:0 20px 50px rgba(15,23,42,.35);text-align:center;">
+        <div style="width:44px;height:44px;border-radius:50%;background:#fff1f2;color:#e11d48;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:18px;"><i class="fas fa-triangle-exclamation"></i></div>
+        <div id="confirm-modal-title" style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:6px;">Konfirmasi Hapus</div>
+        <div id="confirm-modal-msg" style="font-size:12px;color:#64748b;line-height:1.5;margin-bottom:18px;"></div>
+        <div style="display:flex;gap:8px;">
+            <button type="button" id="confirm-modal-cancel" style="flex:1;padding:10px;border-radius:9px;border:1.5px solid #e2e8f0;background:#fff;color:#334155;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;">Batal</button>
+            <button type="button" id="confirm-modal-ok" style="flex:1;padding:10px;border-radius:9px;border:none;background:#e11d48;color:#fff;font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px;"><i class="fas fa-trash-alt"></i> Hapus</button>
+        </div>
+    </div>
+</div>
+<div id="photo-lightbox" onclick="if(event.target===this)closePhotoLightbox()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.88);z-index:9999;align-items:center;justify-content:center;padding:24px;">
+    <button onclick="closePhotoLightbox()" style="position:absolute;top:16px;right:16px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.25);color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;"><i class="fas fa-xmark"></i></button>
+    <div style="max-width:min(92vw,900px);max-height:88vh;display:flex;flex-direction:column;align-items:center;gap:10px;">
+        <img id="photo-lightbox-img" src="" alt="Foto" style="max-width:100%;max-height:78vh;object-fit:contain;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,0.5);display:block;"/>
+        <div id="photo-lightbox-broken" style="display:none;flex-direction:column;align-items:center;gap:8px;color:#e2e8f0;font-size:12px;background:rgba(255,255,255,0.06);border:1px dashed rgba(255,255,255,0.25);border-radius:10px;padding:28px 40px;"><i class="fas fa-image-slash" style="font-size:22px;"></i><span>Foto tidak bisa ditampilkan</span></div>
+        <div id="photo-lightbox-caption" style="color:#e2e8f0;font-size:11px;text-align:center;max-width:80vw;"></div>
+        <div style="display:flex;align-items:center;gap:16px;">
+            <button type="button" onclick="downloadPhotoLightbox()" style="background:#4f46e5;color:#fff;border:none;padding:8px 16px;border-radius:9px;font-weight:700;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;"><i class="fas fa-download"></i> Download</button>
+            <a id="photo-lightbox-openlink" href="#" target="_blank" style="color:#93c5fd;font-size:10px;text-decoration:underline;">Buka link asli di tab baru</a>
+        </div>
+    </div>
+</div>
+<script>
+let lbCalYear=null,lbCalMonth=null,lbSelectedDate=null;
+let lemburData=[],editLemburId=null,_isLoading=false,audioEnabled=true,audioCtx=null,autoRefTimer=null;
+let lbFotoB64='',lbFotoB64Orig='';
+
+const LOCAL_CACHE_KEY='lemburan_cache_v1';
+let _lastSyncTs=null;
+function fmtCacheTime(ts){
+    if(!ts)return '-';
+    return new Date(ts).toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WIB';
+}
+function showOfflineBanner(ts){
+    const b=document.getElementById('offline-banner');
+    document.getElementById('offline-banner-text').textContent='Offline — menampilkan data terakhir tersimpan ('+fmtCacheTime(ts)+')';
+    b.style.display='flex';
+}
+function hideOfflineBanner(){document.getElementById('offline-banner').style.display='none';}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const todayStr=()=>{const d=new Date(),o=d.getTimezoneOffset();return new Date(d.getTime()-o*60000).toISOString().slice(0,10);};
+const nowTime=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+function dateID(s){if(!s)return'-';const B=["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];const[y,m,d]=s.split('-');return parseInt(d)+' '+B[parseInt(m)-1]+' '+y;}
+function normTgl(v){if(!v)return'';const s=String(v).trim();if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;if(/^\d{2}\/\d{2}\/\d{4}$/.test(s)){const[d,m,y]=s.split('/');return y+'-'+m+'-'+d;}try{const dt=new Date(v);if(isNaN(dt.getTime()))return'';const o=dt.getTimezoneOffset();return new Date(dt.getTime()-o*60000).toISOString().slice(0,10);}catch(e){return'';}}
+const API_URL   = 'https://script.google.com/macros/s/AKfycbyUzJ_NHxx9S_aXA8MOG10WBvwv7WN94H6wmHLAC9Gn6Tm8pKCLNbsAAQq8b7ZaUTS-rg/exec';
+let sesi='';
+const API_TOKEN = '';
+const isGAS=()=>/^https:\/\/script\.google\.com\/(macros\/s\/|a\/)/.test(API_URL);
+function setSync(st){const dot=document.getElementById('sync-dot'),txt=document.getElementById('sync-text'),ri=document.getElementById('refresh-icon');const cfg={loading:{d:'#f59e0b',t:'Memuat…',spin:true},saving:{d:'#f59e0b',t:'Menyimpan…',spin:true},ok:{d:'#34d399',t:'Tersinkron',spin:false},error:{d:'#f87171',t:'Gagal',spin:false},preview:{d:'#94a3b8',t:'Preview',spin:false}}[st]||{d:'#94a3b8',t:st,spin:false};dot.style.background=cfg.d;txt.textContent=cfg.t;ri.className='fas fa-rotate-right'+(cfg.spin?' spin':'');}
+function sound(t){if(!audioEnabled)return;try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);const n=audioCtx.currentTime;if(t==='ok'){o.frequency.setValueAtTime(660,n);o.frequency.setValueAtTime(880,n+.08);g.gain.setValueAtTime(.07,n);o.start();g.gain.exponentialRampToValueAtTime(.005,n+.25);o.stop(n+.25);}else if(t==='err'){o.frequency.setValueAtTime(180,n);g.gain.setValueAtTime(.1,n);o.start();g.gain.exponentialRampToValueAtTime(.005,n+.3);o.stop(n+.3);}else{o.frequency.setValueAtTime(1200,n);g.gain.setValueAtTime(.03,n);o.start();g.gain.exponentialRampToValueAtTime(.001,n+.05);o.stop(n+.05);}}catch(e){}}
+function toggleAudio(){audioEnabled=!audioEnabled;document.getElementById('audio-icon').style.color=audioEnabled?'#34d399':'#64748b';if(audioEnabled)sound('ok');}
+function toast(msg,type='info'){const c=document.getElementById('toasts'),el=document.createElement('div');const bg={success:'#059669',error:'#e11d48',info:'#4f46e5'}[type]||'#4f46e5';const ic={success:'fa-check-circle',error:'fa-exclamation-circle',info:'fa-info-circle'}[type]||'fa-info-circle';el.className='t-in';el.style.cssText='background:'+bg+';color:#fff;padding:9px 13px;border-radius:9px;font-size:11px;font-weight:700;display:flex;align-items:center;gap:7px;box-shadow:0 3px 10px rgba(0,0,0,.18);pointer-events:auto;line-height:1.3;';el.innerHTML='<i class="fas '+ic+'"></i><span>'+msg+'</span>';c.appendChild(el);setTimeout(()=>{el.classList.remove('t-in');el.classList.add('t-out');setTimeout(()=>el.remove(),220);},3200);}
+function gsCall(fn, ...args) {
+    if (!isGAS()) return Promise.reject(new Error('NOT_GAS'));
+    if (!sesi && fn!=='masuk' && fn!=='daftar') return Promise.reject(new Error('BELUM_MASUK'));
+    // text/plain = "simple request" → tidak memicu preflight CORS (Apps Script tidak mendukung OPTIONS)
+    return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ fn: fn, args: args, token: sesi }),
+        redirect: 'follow'
+    }).catch(() => {
+        // fetch gagal total: offline, ATAU Web App belum di-deploy "Anyone" (redirect ke login Google diblokir CORS)
+        throw new Error(navigator.onLine === false
+            ? 'Tidak ada koneksi internet.'
+            : 'Server tidak bisa dijangkau. Cek deploy Web App: "Who has access" harus Anyone.');
+    }).then(async res => {
+        if (!res.ok) throw new Error('Server membalas HTTP ' + res.status + '.');
+        const txt = await res.text();
+        let data;
+        try { data = JSON.parse(txt); }
+        catch (e) {
+            const m = txt.match(/<title>([^<]*)<\/title>/i);
+            throw new Error('Respons bukan JSON' + (m ? ' ("' + m[1].trim() + '")' : '') + '. Pastikan deployment memakai Code.gs terbaru (New version).');
+        }
+        if (data && data._error === 'SESI_HABIS') location.reload();
+        if (data && data.status === 'error' && data._error) throw new Error(data._error);
+        return data;
+    });
+}
+function toDriveImgCandidates(url){
+    if(!url) return [url];
+    if(url.indexOf('drive.google.com')===-1) return [url]; // bukan link Drive
+    let id='';
+    let m=url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if(m) id=m[1];
+    if(!id){ m=url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if(m) id=m[1]; }
+    if(!id) return [url]; // pola tidak dikenali
+    return [
+        'https://drive.google.com/thumbnail?id='+id+'&sz=w1000',
+        'https://lh3.googleusercontent.com/d/'+id+'=w1000',
+        'https://drive.google.com/uc?export=view&id='+id
+    ];
+}
+function imgFallback(imgEl, slotId){
+    let candidates=[];
+    try{ candidates=JSON.parse(imgEl.dataset.candidates||'[]'); }catch(e){}
+    const nextIdx=(parseInt(imgEl.dataset.idx||'0',10))+1;
+    if(nextIdx<candidates.length){
+        imgEl.dataset.idx=String(nextIdx);
+        imgEl.src=candidates[nextIdx];
+    } else {
+        imgEl.style.display='none';
+        const broken=document.getElementById(slotId+'-broken');
+        if(broken) broken.style.display='flex';
+    }
+}
+function saveLocalCache(){try{localStorage.setItem(LOCAL_CACHE_KEY,JSON.stringify({lemburData,savedAt:Date.now()}));}catch(e){}}
+function loadLocalCache(){try{return JSON.parse(localStorage.getItem(LOCAL_CACHE_KEY));}catch(e){return null;}}
+function loadAll(isManual=false){
+  if(!sesi||(_isLoading&&!isManual))return;_isLoading=true;setSync('loading');
+  if(!isGAS()){_isLoading=false;setSync('preview');renderLembur();return;}
+  gsCall('ambilSemuaLembur').then(raw=>{
+    if(!Array.isArray(raw))throw new Error((raw&&raw._error)||'Jawaban server tidak valid');
+    lemburData=raw.map(l=>{l.tanggal=normTgl(l.tanggal)||l.tanggal||'';['totalJam','jamEkuivalen','upahJam','totalUpah'].forEach(k=>l[k]=parseFloat(l[k])||0);l.timestamp=Number(l.timestamp)||Date.now();return l;});
+    _isLoading=false;_lastSyncTs=Date.now();setSync('ok');hideOfflineBanner();saveLocalCache();renderLembur();
+    if(isManual)toast('Data dimuat! ('+lemburData.length+' lembur)','success');
+  }).catch(err=>{
+    console.error(err);_isLoading=false;setSync('error');
+    const c=loadLocalCache();
+    if(!_lastSyncTs&&c)showOfflineBanner(c.savedAt);
+    if(isManual||(!_lastSyncTs&&!c))toast('Gagal koneksi ke Google Sheet: '+((err&&err.message)||'tidak diketahui'),'error');
+  });
+}
+function manualRefresh(){_isLoading=false;loadAll(true);}
+function isAnyModalOpen(){return [...document.querySelectorAll('.modal-wrap')].some(el=>!el.classList.contains('hidden'));}
+function switchTab(id){
+  sound('click');
+  ['lemburan','pengaturan'].forEach(v=>document.getElementById('view-'+v).classList.toggle('hidden',v!==id));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===id));
+  window.scrollTo(0,0);if(id==='lemburan')renderLembur();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!isAnyModalOpen())loadAll();});
+window.addEventListener('online',()=>loadAll());
+window.addEventListener('load',()=>{
+  const c=loadLocalCache();if(c)lemburData=c.lemburData||[];
+  renderLembur();loadAll();muatPengaturanLemburDariServer();
+  autoRefTimer=setInterval(()=>{if(document.visibilityState==='visible'&&!isAnyModalOpen())loadAll();},30000);
+});
+// ════════════════════════════════════════════════════════════
+//  LEMBURAN — kalender + kalkulator jam lembur
+// ════════════════════════════════════════════════════════════
+const LB_BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+// ── Kalender nasional (SKB 3 Menteri) ──
+// Libur nasional = tanggal merah. Cuti bersama = tetap hitam (hari kerja, fakultatif utk swasta).
+// Tahun berikutnya: tambahkan entri baru di dua objek ini setelah SKB terbit.
+const LIBUR_NASIONAL={
+ "2026-01-01":"Tahun Baru 2026 Masehi","2026-01-16":"Isra Mikraj Nabi Muhammad SAW","2026-02-17":"Tahun Baru Imlek 2577","2026-03-19":"Hari Suci Nyepi","2026-03-21":"Idulfitri 1447 H","2026-03-22":"Idulfitri 1447 H","2026-04-03":"Wafat Yesus Kristus","2026-04-05":"Paskah","2026-05-01":"Hari Buruh Internasional","2026-05-14":"Kenaikan Yesus Kristus","2026-05-27":"Iduladha 1447 H","2026-05-31":"Hari Raya Waisak","2026-06-01":"Hari Lahir Pancasila","2026-06-16":"Tahun Baru Islam 1448 H","2026-08-17":"Proklamasi Kemerdekaan","2026-08-25":"Maulid Nabi Muhammad SAW","2026-12-25":"Hari Raya Natal",
+ "2027-01-01":"Tahun Baru 2027 Masehi","2027-01-05":"Isra Mikraj Nabi Muhammad SAW","2027-02-06":"Tahun Baru Imlek 2578","2027-03-08":"Hari Suci Nyepi","2027-03-10":"Idulfitri 1448 H","2027-03-11":"Idulfitri 1448 H","2027-03-26":"Wafat Yesus Kristus","2027-03-28":"Paskah","2027-05-01":"Hari Buruh Internasional","2027-05-06":"Kenaikan Yesus Kristus","2027-05-17":"Iduladha 1448 H","2027-05-20":"Hari Raya Waisak","2027-06-01":"Hari Lahir Pancasila","2027-06-06":"Tahun Baru Islam 1449 H","2027-08-15":"Maulid Nabi Muhammad SAW","2027-08-17":"Proklamasi Kemerdekaan","2027-12-25":"Hari Raya Natal","2027-12-26":"Isra Mikraj Nabi Muhammad SAW (1449 H)"
+};
+const CUTI_BERSAMA={
+ "2026-02-16":"Tahun Baru Imlek","2026-03-18":"Hari Suci Nyepi","2026-03-20":"Idulfitri","2026-03-23":"Idulfitri","2026-03-24":"Idulfitri","2026-05-15":"Kenaikan Yesus Kristus","2026-05-28":"Iduladha","2026-12-24":"Hari Raya Natal",
+ "2027-02-05":"Tahun Baru Imlek","2027-03-09":"Idulfitri","2027-03-12":"Idulfitri","2027-03-15":"Idulfitri","2027-03-25":"Wafat Yesus Kristus","2027-05-18":"Iduladha","2027-05-19":"Hari Raya Waisak","2027-12-24":"Hari Raya Natal"
+};
+// Info satu tanggal ("YYYY-MM-DD"): {nas:bool, cuti:bool, nama:string}
+function lbInfoHari(ds){
+    if(LIBUR_NASIONAL[ds]) return {nas:true,cuti:false,nama:LIBUR_NASIONAL[ds]};
+    if(CUTI_BERSAMA[ds])   return {nas:false,cuti:true,nama:CUTI_BERSAMA[ds]};
+    return {nas:false,cuti:false,nama:''};
+}
+
+// Hitung total jam lembur (jam kerja aktual, sudah dikurangi istirahat) dari
+// jam mulai s/d jam selesai. Mendukung lintas tengah malam (mis. 22:00→02:00).
+function lbHitungJamKerja(jamMulai,jamSelesai,istirahatMenit){
+    if(!jamMulai||!jamSelesai)return 0;
+    const [h1,m1]=jamMulai.split(':').map(Number),[h2,m2]=jamSelesai.split(':').map(Number);
+    let mulaiMnt=h1*60+m1,selesaiMnt=h2*60+m2;
+    if(selesaiMnt<=mulaiMnt)selesaiMnt+=24*60; // lintas tengah malam
+    let totalMnt=selesaiMnt-mulaiMnt-(parseInt(istirahatMenit)||0);
+    if(totalMnt<0)totalMnt=0;
+    return totalMnt/60;
+}
+
+// Jam ekuivalen (untuk estimasi upah) berdasar pengali Kepmenakertrans No.102/2004:
+// - Hari kerja biasa: jam ke-1 ×1.5, jam berikutnya ×2
+// - Hari libur/weekend/nasional: 8 jam pertama ×2, jam berikutnya ×3
+function lbHitungJamEkuivalen(totalJam,jenisHari){
+    if(totalJam<=0)return 0;
+    let ekv=0;
+    if(jenisHari==='libur'){
+        const j8=Math.min(totalJam,8);
+        ekv+=j8*2;
+        if(totalJam>8)ekv+=(totalJam-8)*3;
+    }else{
+        const j1=Math.min(totalJam,1);
+        ekv+=j1*1.5;
+        if(totalJam>1)ekv+=(totalJam-1)*2;
+    }
+    return ekv;
+}
+
+function lbAutoJenisHari(){
+    const tgl=document.getElementById('lb-tanggal').value;if(!tgl)return;
+    const d=new Date(tgl+'T00:00:00');const dow=d.getDay(); // 0=Minggu,6=Sabtu
+    const info=lbInfoHari(tgl);
+    // Libur nasional ikut dihitung "libur" (pengali lembur hari libur). Cuti bersama tetap "kerja".
+    document.getElementById('lb-jenis').value=(dow===0||dow===6||info.nas)?'libur':'kerja';
+}
+
+// ── Dasar Perhitungan Gaji: Per Jam vs Per Bulan (UMK) ──
+// Rumus upah lembur per jam = 1/173 x upah sebulan, sesuai Kepmenakertrans
+// No.102/2004 & dipertegas lagi di PP No.35/2021 (aturan turunan UU Cipta
+// Kerja) tentang perhitungan upah lembur. Dipakai bareng di form Tambah
+// Lembur (prefix 'lb') & Kalkulator Lembur (prefix 'lbk').
+function hitungGajiJamDariBulanan(gajiBulanan){
+    return angkaFromRibuan(gajiBulanan) / 173;
+}
+function setGajiMode(prefix, mode){
+    const activeStyle   = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #4f46e5;background:#4f46e5;color:#fff;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;';
+    const inactiveStyle = 'flex:1;padding:7px;border-radius:8px;border:1.5px solid #e2e8f0;background:#fff;color:#64748b;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;';
+    document.getElementById(prefix+'-gmode-jam-btn').style.cssText   = (mode==='jam')   ? activeStyle : inactiveStyle;
+    document.getElementById(prefix+'-gmode-bulan-btn').style.cssText = (mode==='bulan') ? activeStyle : inactiveStyle;
+    document.getElementById(prefix+'-gaji-jam-wrap').style.display   = (mode==='jam')   ? 'block' : 'none';
+    document.getElementById(prefix+'-gaji-bulan-wrap').style.display = (mode==='bulan') ? 'block' : 'none';
+    if (mode === 'bulan') {
+        syncGajiBulanan(prefix);
+    } else if (prefix === 'lb') {
+        lbCalcPreview();
+    } else {
+        lbkCalc();
+    }
+}
+function syncGajiBulanan(prefix){
+    const gajiBulanan = document.getElementById(prefix+'-gaji-bulan').value;
+    const gajiJam = hitungGajiJamDariBulanan(gajiBulanan);
+    document.getElementById(prefix+'-gaji-jam').value = gajiJam ? Math.round(gajiJam).toLocaleString('id-ID') : '';
+    document.getElementById(prefix+'-gaji-jam-hasil').textContent = 'Rp ' + Math.round(gajiJam).toLocaleString('id-ID');
+    if (prefix === 'lb') lbCalcPreview(); else lbkCalc();
+}
+
+// ── Format ribuan pakai titik (mis. 1.500.000) untuk kolom input gaji ──
+// Dipakai lewat oninput="formatRibuan(this)" pada field bertipe text.
+function formatRibuan(el){
+    const posDariAkhir=el.value.length-el.selectionEnd; // jarak kursor dari akhir teks, dipertahankan setelah diformat ulang
+    let digits=el.value.replace(/[^0-9]/g,'').replace(/^0+(?=\d)/,'');
+    const formatted=digits?Number(digits).toLocaleString('id-ID'):'';
+    el.value=formatted;
+    const posBaru=Math.max(0,formatted.length-posDariAkhir);
+    try{ el.setSelectionRange(posBaru,posBaru); }catch(_){}
+}
+// Kebalikan formatRibuan: ambil angka murni dari teks yang sudah diberi titik ribuan.
+function angkaFromRibuan(str){
+    return parseFloat(String(str||'').replace(/\./g,''))||0;
+}
+
+// ── Scan Barcode/QR untuk Part Number ──
+// Sengaja TIDAK pakai getUserMedia (live scan) karena aplikasi ini di-hosting
+// lewat Google Apps Script, yang selalu merender web app di dalam iframe
+// tersandbox — browser memblokir akses kamera live di situasi ini (sama seperti
+// kasus kamera watermark). Sebagai gantinya: ambil SATU foto lewat kamera native
+// (yang tetap jalan normal di GAS), lalu barcode/QR-nya dibaca dari foto itu
+// sepenuhnya di browser pakai ZXing — tidak butuh izin kamera live sama sekali.
+let bcScanTargetId=null;
+function bcScanPn(targetId){
+    if(typeof ZXing==='undefined'){
+        toast('Fitur scan belum siap dimuat, coba lagi sebentar atau ketik manual','error');
+        return;
+    }
+    bcScanTargetId=targetId;
+    const inp=document.getElementById('bc-scan-input');
+    inp.value='';
+    inp.click();
+}
+function bcHandleScanFile(e){
+    const file=e.target.files[0];
+    if(!file||!bcScanTargetId) return;
+    const targetId=bcScanTargetId;
+    const blobUrl=URL.createObjectURL(file); // ZXing lebih andal baca dari blob URL dibanding base64 data URL
+    const codeReader=new ZXing.BrowserMultiFormatReader();
+    codeReader.decodeFromImageUrl(blobUrl).then(function(result){
+        bcTerapkanHasilScan(targetId,result.getText());
+        sound('ok');
+        toast('Terbaca: '+result.getText(),'success');
+    }).catch(function(){
+        sound('err');
+        toast('Barcode/QR tidak terbaca — coba foto lebih dekat, fokus, dan pencahayaan cukup, atau ketik manual','error');
+    }).finally(function(){
+        URL.revokeObjectURL(blobUrl);
+    });
+}
+function bcTerapkanHasilScan(targetId,teks){
+    const el=document.getElementById(targetId);
+    if(!el||!teks) return;
+    el.value=teks.trim();
+    el.dispatchEvent(new Event('input',{bubbles:true})); // biar autocomplete/pencarian yg nempel di field ikut jalan
+    el.focus();
+}
+
+function lbCalcPreview(){
+    const jamMulai=document.getElementById('lb-jam-mulai').value;
+    const jamSelesai=document.getElementById('lb-jam-selesai').value;
+    const istirahat=document.getElementById('lb-istirahat').value;
+    const jenis=document.getElementById('lb-jenis').value;
+    const upahJam=angkaFromRibuan(document.getElementById('lb-gaji-jam').value);
+    const totalJam=lbHitungJamKerja(jamMulai,jamSelesai,istirahat);
+    const ekv=lbHitungJamEkuivalen(totalJam,jenis);
+    const upah=ekv*upahJam;
+    document.getElementById('lb-out-jam').textContent=totalJam.toFixed(1)+' jam';
+    document.getElementById('lb-out-ekv').textContent=ekv.toFixed(1)+' jam';
+    document.getElementById('lb-out-upah').textContent='Rp '+Math.round(upah).toLocaleString('id-ID');
+    return {totalJam,ekv,upah};
+}
+
+// ── Kalkulator Lembur (berdiri sendiri, tidak menyimpan data) ──
+function openLemburKalkulator(){
+    document.getElementById('modal-lembur-kalkulator').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    setGajiMode('lbk','jam');
+    lbkCalc();
+}
+function closeLemburKalkulator(){
+    document.getElementById('modal-lembur-kalkulator').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+}
+function lbkReset(){
+    document.getElementById('lbk-jenis').value='kerja';
+    document.getElementById('lbk-jam-mulai').value='';
+    document.getElementById('lbk-jam-selesai').value='';
+    document.getElementById('lbk-istirahat').value='';
+    document.getElementById('lbk-gaji-jam').value='';
+    document.getElementById('lbk-gaji-bulan').value='';
+    setGajiMode('lbk','jam');
+    lbkCalc();
+}
+function lbkCalc(){
+    const jamMulai=document.getElementById('lbk-jam-mulai').value;
+    const jamSelesai=document.getElementById('lbk-jam-selesai').value;
+    const istirahat=document.getElementById('lbk-istirahat').value;
+    const jenis=document.getElementById('lbk-jenis').value;
+    const upahJam=angkaFromRibuan(document.getElementById('lbk-gaji-jam').value);
+    const totalJam=lbHitungJamKerja(jamMulai,jamSelesai,istirahat);
+    const ekv=lbHitungJamEkuivalen(totalJam,jenis);
+    const upah=ekv*upahJam;
+    document.getElementById('lbk-out-jam').textContent=totalJam.toFixed(1)+' jam';
+    document.getElementById('lbk-out-ekv').textContent=ekv.toFixed(1)+' jam';
+    document.getElementById('lbk-out-upah').textContent='Rp '+Math.round(upah).toLocaleString('id-ID');
+    return {totalJam,ekv,upah};
+}
+
+function submitLembur(e){
+    e.preventDefault();
+    const tanggal=document.getElementById('lb-tanggal').value;
+    const jamMulai=document.getElementById('lb-jam-mulai').value;
+    const jamSelesai=document.getElementById('lb-jam-selesai').value;
+    const istirahat=parseInt(document.getElementById('lb-istirahat').value)||0;
+    const jenisHari=document.getElementById('lb-jenis').value;
+    const upahJam=angkaFromRibuan(document.getElementById('lb-gaji-jam').value);
+    const catatan=document.getElementById('lb-catatan').value.trim();
+    if(!tanggal||!jamMulai||!jamSelesai){sound('err');toast('Lengkapi tanggal & jam lembur!','error');return;}
+    const totalJam=lbHitungJamKerja(jamMulai,jamSelesai,istirahat);
+    if(totalJam<=0){sound('err');toast('Jam lembur tidak valid (cek jam mulai/selesai).','error');return;}
+    const jamEkuivalen=lbHitungJamEkuivalen(totalJam,jenisHari);
+    const totalUpah=jamEkuivalen*upahJam;
+    const curId=editLemburId;
+    let origTs=Date.now();
+    if(curId){const ex=lemburData.find(l=>l.id===curId);if(ex)origTs=ex.timestamp;}
+    // Field "Absen Pulang" sudah dihapus dari form input; kalau ini edit entri lama
+    // yang kebetulan masih punya nilai jamAbsenPulang, nilainya dipertahankan apa
+    // adanya (tidak ditampilkan/diubah lewat form), bukan dihapus paksa jadi kosong.
+    const jamAbsenPulangLama=curId?((lemburData.find(l=>l.id===curId)||{}).jamAbsenPulang||''):'';
+    const entry={
+        id:curId||uid(),tanggal,jamMulai,jamSelesai,istirahatMenit:istirahat,jenisHari,
+        totalJam,jamEkuivalen,upahJam,totalUpah,catatan,
+        jamAbsenPulang:jamAbsenPulangLama,
+        fotoB64:(lbFotoB64&&lbFotoB64.indexOf('data:')===0)?lbFotoB64:'',
+        fotoUrl:(lbFotoB64&&lbFotoB64.indexOf('data:')!==0)?lbFotoB64:'',
+        timestamp:origTs
+    };
+    if(curId){const idx=lemburData.findIndex(l=>l.id===curId);if(idx>-1)lemburData[idx]={...entry,fotoUrl:entry.fotoUrl||entry.fotoB64};else lemburData.push({...entry,fotoUrl:entry.fotoUrl||entry.fotoB64});}
+    else lemburData.push({...entry,fotoUrl:entry.fotoUrl||entry.fotoB64});
+    lbSelectedDate=tanggal;
+    closeLemburModal();
+    renderLembur();
+    sound('ok');toast(curId?'Lembur diperbarui! ('+jamEkuivalen.toFixed(1)+' jam lembur)':'Lembur tersimpan! ('+jamEkuivalen.toFixed(1)+' jam lembur)','success');
+    setSync('saving');
+    gsCall(curId?'updateLembur':'simpanLembur',entry).then(r=>{
+        setSync('ok');
+        if(r&&r.status!=='success')toast('Peringatan: '+(r.message||'-'),'error');
+        if(r&&r.fotoUrl){const idx=lemburData.findIndex(l=>l.id===entry.id);if(idx>-1)lemburData[idx].fotoUrl=r.fotoUrl;}
+    }).catch(()=>{setSync('error');toast('Gagal sinkron lembur','error');});
+}
+
+// ── Foto Bukti Lembur ──
+function lbSetPhotoThumb(url){
+    const img=document.getElementById('lb-photo-thumb');
+    if(!url){img.removeAttribute('src');return;}
+    img.onerror=function(){img.style.display='none';};
+    img.style.display='block';
+    img.src=url;
+}
+// ── Watermark foto lembur: jam besar, tanggal, garis pemisah, nama karyawan, lokasi ──
+let lbWatermarkLoc=null; // cache {text, ts} supaya tidak minta izin GPS & panggil API berkali-kali dalam sesi yang sama
+const LB_WATERMARK_LOC_TTL=5*60*1000; // cache lokasi berlaku 5 menit
+
+// ── State kamera custom (live preview + watermark real-time) ──
+let lbCamStream=null;          // MediaStream aktif dari getUserMedia
+let lbCamFacing='environment'; // kamera belakang secara default
+let lbCamOverlayTimer=null;    // interval yang gambar ulang overlay watermark tiap detik
+let lbCamLokasiPreview='';     // teks lokasi terakhir yang sudah didapat, dipakai overlay live
+
+function lbGetNamaKaryawan(){ try{ return localStorage.getItem('lk_nama_karyawan')||''; }catch(e){ return ''; } }
+function lbSetNamaKaryawan(v){ try{ localStorage.setItem('lk_nama_karyawan', v||''); }catch(e){ /* abaikan kalau storage penuh/nonaktif */ } }
+function lbGetGajiBulananDefault(){ try{ return localStorage.getItem('lk_gaji_bulan_default')||''; }catch(e){ return ''; } }
+function lbGetGajiJamDefault(){ try{ return localStorage.getItem('lk_gaji_jam_default')||''; }catch(e){ return ''; } }
+function lbGetWarnaWatermark(){ try{ return localStorage.getItem('lk_warna_watermark')||'#ffffff'; }catch(e){ return '#ffffff'; } }
+function lbGetBahasaLokasi(){ try{ return localStorage.getItem('lk_bahasa_lokasi')||'id'; }catch(e){ return 'id'; } }
+function lbGetTargetQty(){ try{ return localStorage.getItem('lk_target_qty_harian')||''; }catch(e){ return ''; } }
+function lbGetTargetYield(){ try{ return localStorage.getItem('lk_target_yield_harian')||''; }catch(e){ return ''; } }
+
+// Pengaturan Lembur disimpan RANGKAP dua tempat:
+// 1) localStorage HP → dibaca getter di atas, INSTAN, form selalu kebuka cepat.
+// 2) Sheet "Data_Pengaturan" di Google Sheet → sumber data yang AMAN (tidak
+//    hilang kalau localStorage HP kepencet-hapus/ganti HP/ganti browser) dan
+//    otomatis disinkronkan ke localStorage tiap kali app dibuka.
+function muatPengaturanLemburDariServer(){
+    if(!isGAS()) return;
+    gsCall('ambilPengaturanLembur').then(function(hasil){
+        if(!hasil || hasil._error) return;
+        try{
+            if(hasil.lk_gaji_bulan_default!==undefined) localStorage.setItem('lk_gaji_bulan_default', hasil.lk_gaji_bulan_default);
+            if(hasil.lk_gaji_jam_default!==undefined)   localStorage.setItem('lk_gaji_jam_default', hasil.lk_gaji_jam_default);
+            if(hasil.lk_nama_karyawan!==undefined)      localStorage.setItem('lk_nama_karyawan', hasil.lk_nama_karyawan);
+            if(hasil.lk_warna_watermark!==undefined)    localStorage.setItem('lk_warna_watermark', hasil.lk_warna_watermark);
+            if(hasil.lk_bahasa_lokasi!==undefined)      localStorage.setItem('lk_bahasa_lokasi', hasil.lk_bahasa_lokasi);
+            if(hasil.lk_target_qty_harian!==undefined)  localStorage.setItem('lk_target_qty_harian', hasil.lk_target_qty_harian);
+            if(hasil.lk_target_yield_harian!==undefined)localStorage.setItem('lk_target_yield_harian', hasil.lk_target_yield_harian);
+        }catch(e){ /* abaikan kalau storage penuh/nonaktif */ }
+    }).catch(function(){ /* offline/gagal → tetap pakai cache localStorage yang ada */ });
+     // target baru dari server (kalau beda) langsung kepakai di kartu Target Hari Ini
+}
+
+// ── Modal Pengaturan Lembur ──
+function openLemburPengaturan(){
+    document.getElementById('pgt-gaji-bulan').value=lbGetGajiBulananDefault();
+    document.getElementById('pgt-gaji-jam').value=lbGetGajiJamDefault();
+    document.getElementById('pgt-nama').value=lbGetNamaKaryawan();
+    document.getElementById('pgt-warna').value=lbGetWarnaWatermark();
+    document.getElementById('pgt-bahasa-lokasi').value=lbGetBahasaLokasi();
+    document.getElementById('modal-lembur-pengaturan').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+
+    // Field di atas langsung tampil dari cache localStorage (instan). Di belakang
+    // layar, tarik juga versi terbaru dari Sheet — kalau ternyata beda (misal
+    // diubah dari HP lain), field diperbarui otomatis tanpa perlu tutup-buka modal.
+    if(isGAS()){
+        gsCall('ambilPengaturanLembur').then(function(hasil){
+            if(!hasil||hasil._error||document.getElementById('modal-lembur-pengaturan').classList.contains('hidden')) return;
+            if(hasil.lk_gaji_bulan_default!==undefined) document.getElementById('pgt-gaji-bulan').value=hasil.lk_gaji_bulan_default;
+            if(hasil.lk_gaji_jam_default!==undefined)   document.getElementById('pgt-gaji-jam').value=hasil.lk_gaji_jam_default;
+            if(hasil.lk_nama_karyawan!==undefined)      document.getElementById('pgt-nama').value=hasil.lk_nama_karyawan;
+            if(hasil.lk_warna_watermark!==undefined)    document.getElementById('pgt-warna').value=hasil.lk_warna_watermark;
+            if(hasil.lk_bahasa_lokasi!==undefined)      document.getElementById('pgt-bahasa-lokasi').value=hasil.lk_bahasa_lokasi;
+        }).catch(function(){ /* offline → biarkan pakai cache localStorage yang sudah tampil */ });
+    }
+}
+function closeLemburPengaturan(){
+    document.getElementById('modal-lembur-pengaturan').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+}
+function pgtSetWarna(hex){
+    document.getElementById('pgt-warna').value=hex;
+}
+
+function simpanLemburPengaturan(){
+    const dataBaru={
+        lk_gaji_bulan_default: document.getElementById('pgt-gaji-bulan').value||'',
+        lk_gaji_jam_default: document.getElementById('pgt-gaji-jam').value||'',
+        lk_nama_karyawan: document.getElementById('pgt-nama').value||'',
+        lk_warna_watermark: document.getElementById('pgt-warna').value||'#ffffff',
+        lk_bahasa_lokasi: document.getElementById('pgt-bahasa-lokasi').value||'id'
+    };
+    // Kalau bahasa lokasi diganti, buang cache lokasi lama (masih dalam bahasa
+    // sebelumnya) supaya foto berikutnya minta ulang dalam bahasa yang baru.
+    if(dataBaru.lk_bahasa_lokasi!==lbGetBahasaLokasi()) lbWatermarkLoc=null;
+    try{
+        Object.keys(dataBaru).forEach(function(k){ localStorage.setItem(k, dataBaru[k]); });
+    }catch(e){
+        toast('Gagal menyimpan pengaturan (storage HP penuh/nonaktif)','error');
+        return;
+    }
+    toast('Pengaturan lembur disimpan','success');sound('ok');
+    closeLemburPengaturan();
+
+    // Simpan juga ke Google Sheet supaya AMAN (tidak hilang kalau HP/browser
+    // ganti) — localStorage di atas sudah cukup buat pemakaian instan sehari-hari.
+    if(isGAS()){
+        setSync('saving');
+        gsCall('simpanPengaturanLembur', dataBaru).then(function(r){
+            if(r&&r.status==='success'){ setSync('ok'); }
+            else{ setSync('error'); toast('Tersimpan di HP, tapi gagal sinkron ke Sheet: '+((r&&r.message)||'-'),'error'); }
+        }).catch(function(){
+            setSync('error');
+            toast('Tersimpan di HP, tapi gagal sinkron ke Sheet (cek koneksi)','error');
+        });
+    }
+}
+
+function lbToggleWatermark(){
+    const aktif=document.getElementById('lb-watermark-aktif').checked;
+    document.getElementById('lb-watermark-nama-wrap').style.display=aktif?'block':'none';
+    if(aktif && !document.getElementById('lb-watermark-nama').value){
+        document.getElementById('lb-watermark-nama').value=lbGetNamaKaryawan();
+    }
+    lbApplyWatermark();
+}
+
+function lbFormatJamWatermark(d){ const p=n=>String(n).padStart(2,'0'); return p(d.getHours())+':'+p(d.getMinutes()); }
+function lbFormatTglWatermark(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'.'+p(d.getMonth()+1)+'.'+p(d.getDate()); }
+
+// Ambil lokasi (GPS → reverse geocode jadi teks alamat lewat OpenStreetMap Nominatim).
+// Kalau izin ditolak / GPS mati / gagal apapun → resolve('') supaya watermark tetap
+// jalan tanpa baris lokasi (tidak menggagalkan seluruh proses ambil foto).
+function lbAmbilLokasiWatermark(){
+    return new Promise(function(resolve){
+        if(lbWatermarkLoc && (Date.now()-lbWatermarkLoc.ts<LB_WATERMARK_LOC_TTL)){ resolve(lbWatermarkLoc.text); return; }
+        if(!navigator.geolocation){ resolve(''); return; }
+        navigator.geolocation.getCurrentPosition(function(pos){
+            const lat=pos.coords.latitude, lng=pos.coords.longitude;
+            // zoom=18 (naik dari 16) supaya hasil reverse-geocode lebih presisi/akurat
+            // (level jalan/kompleks, bukan cuma level kecamatan), plus addressdetails
+            // lengkap supaya kita bisa susun alamat yang lebih detail (jalan, dusun/
+            // kelurahan, kecamatan, kabupaten/kota, provinsi) — meniru gaya contoh
+            // referensi yang menampilkan alamat berlapis (Provinsi, Kab/Kota,
+            // Kecamatan, Nama Jalan).
+            fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lng+'&zoom=18&addressdetails=1&accept-language='+encodeURIComponent(lbGetBahasaLokasi()))
+                .then(function(r){ return r.json(); })
+                .then(function(data){
+                    const a=data.address||{};
+                    // Ambil 1 nilai per level administratif, dari beberapa kemungkinan nama
+                    // field (Nominatim tidak konsisten antar daerah — kadang kecamatan
+                    // muncul di city_district, kadang di district/town, dst). Nilai yang
+                    // sudah dipakai di satu level tidak dipakai ulang di level lain.
+                    const used=new Set();
+                    function pick(){
+                        for(let i=0;i<arguments.length;i++){
+                            const v=a[arguments[i]];
+                            if(v && !used.has(v)){ used.add(v); return v; }
+                        }
+                        return '';
+                    }
+                    const jalan    =pick('road','pedestrian','footway','residential','street');
+                    const kelurahan=pick('village','hamlet','suburb','neighbourhood','quarter','city_block');
+                    const kecamatan=pick('city_district','district','subdistrict','town','borough');
+                    const kabupaten=pick('county','regency','state_district','municipality','city');
+                    const provinsi =pick('state','region');
+                    let bagian=[jalan,kelurahan,kecamatan,kabupaten,provinsi].filter(Boolean);
+
+                    // Kalau field administratif di atas ternyata minim (sering terjadi di
+                    // area industri/pedesaan yang penandaan OSM-nya belum lengkap — persis
+                    // kasus yang bikin baris lokasi cuma tampil 2 keping info), lengkapi
+                    // dari "display_name" bawaan Nominatim (alamat lengkap versi mereka)
+                    // supaya kecamatan/kabupaten yang hilang tetap ikut tampil.
+                    if(bagian.length<4 && data.display_name){
+                        const dn=data.display_name.split(',').map(function(s){return s.trim();}).filter(Boolean);
+                        dn.forEach(function(s){
+                            if(!s||used.has(s))return;
+                            if(s.toLowerCase()==='indonesia')return; // buang nama negara
+                            if(/^\d+$/.test(s))return; // buang kode pos
+                            used.add(s);bagian.push(s);
+                        });
+                    }
+                    const bersih=bagian.filter(function(v,i){ return bagian.indexOf(v)===i; }).slice(0,6);
+                    const teks=bersih.length?bersih.join(', '):(lat.toFixed(5)+', '+lng.toFixed(5));
+                    lbWatermarkLoc={text:teks,ts:Date.now()};
+                    resolve(teks);
+                })
+                .catch(function(){
+                    const teks=lat.toFixed(5)+', '+lng.toFixed(5); // API geocode gagal → tampilkan koordinat mentah saja
+                    lbWatermarkLoc={text:teks,ts:Date.now()};
+                    resolve(teks);
+                });
+        }, function(){
+            resolve(''); // izin lokasi ditolak / gagal
+        }, {enableHighAccuracy:true, timeout:10000, maximumAge:30000});
+    });
+}
+
+// Gambar watermark (jam/tanggal/label/lokasi) ke context canvas manapun, dengan
+// ukuran diskalakan proporsional terhadap lebar W. Dipakai untuk 2 tempat: (1)
+// menempel watermark permanen ke foto final, (2) overlay live di atas preview
+// kamera saat "kamera" masih terbuka — supaya keduanya benar-benar identik
+// (WYSIWYG: apa yang terlihat di viewfinder = apa yang akan tersimpan di foto).
+function lbGambarWatermark(ctx,W,H,opt){
+    const jamTeks=opt.jamTeks, tglTeksAsli=opt.tglTeks, labelTeks=opt.labelTeks,
+          lokasiTeks=opt.lokasiTeks, warnaTeks=opt.warnaTeks;
+    let tglTeks=tglTeksAsli;
+
+    const scale=W/1080; // skala proporsional (basis lebar 1080px)
+    const padOuter=Math.round(44*scale);
+    const jamSize=Math.max(26,Math.round(72*scale));       // diperbesar dari 56 → 72
+    let tglSize=Math.max(12,Math.round(28*scale));          // diperbesar dari 22 → 28 (tetap disamakan lagi ke lebar jam di bawah)
+    const labelSize=Math.max(14,Math.round(32*scale));      // diperbesar dari 24 → 32
+    const lokasiSize=Math.max(14,Math.round(32*scale));     // diperbesar dari 24 → 32
+    const maxTextW=Math.round(640*scale);                   // diperlebar dari 560 supaya sebanding dengan teks yang lebih besar
+    // Ruang yang disediakan untuk ikon pin outline + jarak ke teks lokasi
+    const pinIconSize=Math.round(lokasiSize*0.8);
+    const pinIconGap=Math.round(8*scale);
+    const indentLokasi=pinIconSize+pinIconGap;
+
+    ctx.textBaseline='alphabetic';
+
+    // Samakan lebar teks TANGGAL dengan lebar teks JAM di atasnya (sesuai
+    // contoh referensi): ukur lebar JAM lebih dulu, lalu sesuaikan ukuran
+    // font TANGGAL supaya lebar teksnya (hampir) sama — dibatasi rentang
+    // wajar agar tidak jadi kegedean/kekecilan dibanding label lain.
+    ctx.font='800 '+jamSize+'px Arial, Helvetica, sans-serif';
+    const wJamAwal=ctx.measureText(jamTeks).width;
+    ctx.font='700 '+tglSize+'px Arial, Helvetica, sans-serif';
+    const wTglAwal=ctx.measureText(tglTeks).width;
+    if(wTglAwal>0){
+        const faktor=wJamAwal/wTglAwal;
+        tglSize=Math.max(10,Math.min(Math.round(tglSize*faktor),Math.round(jamSize*0.62)));
+    }
+
+    function wrapText(teks,maxW,maxBaris){
+        if(!teks) return [];
+        const kata=teks.split(' ');
+        const baris=[]; let cur='';
+        kata.forEach(function(k){
+            const test=cur?(cur+' '+k):k;
+            if(ctx.measureText(test).width>maxW && cur){ baris.push(cur); cur=k; }
+            else cur=test;
+        });
+        if(cur) baris.push(cur);
+        return baris.slice(0,maxBaris||3);
+    }
+
+    // Label (nama karyawan) sekarang ikut di-wrap ke maks 2 baris kalau kepanjangan
+    // (mis. "签到打卡-TEDI ZAKARIA PERDANA") — sebelumnya cuma 1 baris utuh yang
+    // bisa kepotong di tepi foto kalau namanya panjang.
+    ctx.font='800 '+labelSize+'px Arial, Helvetica, sans-serif';
+    const barisLabel=wrapText(labelTeks,maxTextW,2);
+    ctx.font='700 '+lokasiSize+'px Arial, Helvetica, sans-serif';
+    const barisLokasi=lokasiTeks?wrapText(lokasiTeks,maxTextW-indentLokasi,3):[];
+
+    const lineHLabel=Math.round(labelSize*1.3);
+    const lineHLok=Math.round(lokasiSize*1.3);
+    const tinggiKanan=(barisLabel.length*lineHLabel)+(barisLokasi.length*lineHLok);
+    const tinggiKiri=jamSize+Math.round(tglSize*1.4);
+    const tinggiBlok=Math.max(tinggiKanan,tinggiKiri);
+
+    const baseY=H-padOuter;
+    const topY=baseY-tinggiBlok;
+
+    function withBayangan(fn){
+        ctx.shadowColor='rgba(0,0,0,0.6)';
+        ctx.shadowBlur=Math.round(6*scale);
+        ctx.shadowOffsetX=1; ctx.shadowOffsetY=1;
+        ctx.fillStyle=warnaTeks;
+        fn();
+        ctx.shadowColor='transparent';
+    }
+
+    // Ikon lokasi: pin outline sederhana (bukan ikon jarum/pin merah bawaan
+    // emoji 📍), warnanya ikut warna teks watermark supaya senada — meniru
+    // gaya ikon pada contoh referensi. xTip/yTip = posisi ujung bawah pin.
+    function drawPinIcon(xTip,yTip,size,color){
+        const s=size/24; // path digambar dalam grid 24x24 lalu diskalakan
+        ctx.save();
+        ctx.translate(xTip-12*s, yTip-21.5*s);
+        ctx.scale(s,s);
+        ctx.lineJoin='round';
+        ctx.lineCap='round';
+        ctx.strokeStyle=color;
+        ctx.fillStyle='transparent';
+        ctx.lineWidth=2/s*Math.max(0.9,scale*0.9);
+        const badan=new Path2D('M12 21.5c0 0 8-6.8 8-13a8 8 0 1 0-16 0c0 6.2 8 13 8 13z');
+        ctx.stroke(badan);
+        const lubang=new Path2D('M12 12 m -2.6,0 a 2.6,2.6 0 1,0 5.2,0 a 2.6,2.6 0 1,0 -5.2,0');
+        ctx.stroke(lubang);
+        ctx.restore();
+    }
+
+    // Kiri: JAM besar lalu TANGGAL di bawahnya
+    const xKiri=padOuter;
+    withBayangan(function(){
+        ctx.font='800 '+jamSize+'px Arial, Helvetica, sans-serif';
+        ctx.fillText(jamTeks, xKiri, topY+jamSize);
+        ctx.font='700 '+tglSize+'px Arial, Helvetica, sans-serif';
+        ctx.fillText(tglTeks, xKiri, topY+jamSize+Math.round(tglSize*1.4));
+    });
+
+    ctx.font='800 '+jamSize+'px Arial, Helvetica, sans-serif';
+    const wJam=ctx.measureText(jamTeks).width;
+    ctx.font='700 '+tglSize+'px Arial, Helvetica, sans-serif';
+    const wTgl=ctx.measureText(tglTeks).width;
+    const lebarKiri=Math.max(wJam,wTgl);
+
+    // Garis pemisah vertikal
+    const xGaris=xKiri+lebarKiri+Math.round(28*scale);
+    ctx.strokeStyle='rgba(255,255,255,0.9)';
+    ctx.lineWidth=Math.max(2,Math.round(3*scale));
+    ctx.beginPath();
+    ctx.moveTo(xGaris, topY);
+    ctx.lineTo(xGaris, topY+tinggiBlok);
+    ctx.stroke();
+
+    // Kanan: nama karyawan (label) lalu lokasi (dengan ikon pin)
+    const xKanan=xGaris+Math.round(28*scale);
+    let yKanan=topY;
+    withBayangan(function(){
+        ctx.font='800 '+labelSize+'px Arial, Helvetica, sans-serif';
+        barisLabel.forEach(function(baris){
+            yKanan+=lineHLabel;
+            ctx.fillText(baris, xKanan, yKanan-Math.round(lineHLabel*0.28));
+        });
+        if(barisLokasi.length){
+            ctx.font='700 '+lokasiSize+'px Arial, Helvetica, sans-serif';
+            barisLokasi.forEach(function(baris,i){
+                yKanan+=lineHLok;
+                const yBaseline=yKanan-Math.round(lineHLok*0.28);
+                if(i===0) drawPinIcon(xKanan+Math.round(pinIconSize/2), yBaseline, pinIconSize, warnaTeks);
+                ctx.fillText(baris, xKanan+indentLokasi, yBaseline);
+            });
+        }
+    });
+}
+
+function lbHandlePhotoSelect(e){
+    const file=e.target.files[0];if(!file)return;
+    if(file.size>5*1024*1024){toast('Foto maks. 5MB','error');return;}
+    const reader=new FileReader();
+    reader.onload=ev=>{
+        lbFotoB64Orig=ev.target.result;
+        lbApplyWatermark();
+        document.getElementById('lb-photo-preview').style.display='flex';
+        document.getElementById('lb-photo-area').style.display='none';
+    };
+    reader.readAsDataURL(file);
+}
+// Gambar ulang foto asli (lbFotoB64Orig) + watermark (jam/tanggal/nama/lokasi) ke
+// <canvas>, hasilnya jadi lbFotoB64 yang benar-benar disimpan. Dipanggil ulang
+// otomatis tiap kali checkbox/nama diubah, supaya selalu sinkron dengan foto asli
+// (tidak numpuk watermark lama di atas watermark baru).
+async function lbApplyWatermark(){
+    if(!lbFotoB64Orig) return;
+    const aktif=document.getElementById('lb-watermark-aktif').checked;
+    const statusEl=document.getElementById('lb-watermark-status');
+
+    if(!aktif){
+        if(statusEl) statusEl.textContent='';
+        lbFotoB64=lbFotoB64Orig;
+        lbSetPhotoThumb(lbFotoB64);
+        return;
+    }
+
+    const namaMurni=(document.getElementById('lb-watermark-nama').value||'').trim()||'Karyawan';
+    const labelTeks='签到打卡-'+namaMurni; // format label mengikuti gaya contoh referensi (awalan Mandarin + nama)
+    const warnaTeks=lbGetWarnaWatermark();
+    if(statusEl) statusEl.textContent='Mengambil lokasi…';
+    const now=new Date();
+    const jamTeks=lbFormatJamWatermark(now);
+    const tglTeks=lbFormatTglWatermark(now);
+    const lokasiTeks=await lbAmbilLokasiWatermark();
+    if(statusEl) statusEl.textContent=lokasiTeks?'':'Lokasi tidak tersedia (izin GPS ditolak/mati)';
+
+    const img=new Image();
+    img.onload=function(){
+        const canvas=document.createElement('canvas');
+        canvas.width=img.naturalWidth;
+        canvas.height=img.naturalHeight;
+        const ctx=canvas.getContext('2d');
+        ctx.drawImage(img,0,0);
+
+        lbGambarWatermark(ctx,canvas.width,canvas.height,{jamTeks:jamTeks,tglTeks:tglTeks,labelTeks:labelTeks,lokasiTeks:lokasiTeks,warnaTeks:warnaTeks});
+
+        try{
+            lbFotoB64=canvas.toDataURL('image/jpeg',0.9);
+        }catch(err){
+            // Foto lama yang sudah tersimpan di Google Drive tidak bisa diproses ulang
+            // di sisi browser (dibatasi kebijakan CORS) — pakai foto aslinya saja.
+            lbFotoB64=lbFotoB64Orig;
+            toast('Watermark cuma bisa ditempel di foto baru, foto lama di Drive tidak bisa diproses ulang','error');
+        }
+        lbSetPhotoThumb(lbFotoB64);
+    };
+    img.onerror=function(){
+        // Kalau foto asli gagal dimuat (kasus langka), pakai apa adanya tanpa watermark.
+        lbFotoB64=lbFotoB64Orig;
+        lbSetPhotoThumb(lbFotoB64);
+    };
+    img.crossOrigin='anonymous';
+    img.src=lbFotoB64Orig;
+}
+
+// ── Kamera custom: live preview + watermark real-time di atas viewfinder ──
+// Dibuka lewat tombol "Kamera". Kalau getUserMedia tidak didukung / izin
+// ditolak, otomatis jatuh ke kamera native (input file capture) seperti semula
+// supaya foto tetap bisa diambil.
+async function lbOpenCamera(){
+    // Web app yang di-hosting lewat Google Apps Script SELALU dijalankan di dalam
+    // iframe tersandbox milik Google (berlaku juga saat dibuka langsung lewat URL
+    // .../exec, bukan cuma saat di-embed). Browser (termasuk Safari iOS) memblokir
+    // akses kamera dari iframe cross-origin kecuali iframe itu diberi izin eksplisit
+    // — dan itu dikontrol Google, bukan dari kode di sini, jadi getUserMedia PASTI
+    // ditolak di lingkungan ini. Daripada mencoba dulu lalu gagal (notif error yang
+    // membingungkan), langsung pakai kamera native saja kalau kondisinya begini.
+    if(window.self!==window.top){
+        document.getElementById('lb-photo-input-camera').click();
+        return;
+    }
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        toast('Kamera custom tidak didukung browser ini, pakai kamera bawaan HP','error');
+        document.getElementById('lb-photo-input-camera').click();
+        return;
+    }
+    // getUserMedia HANYA jalan di halaman HTTPS (atau localhost). Kalau file ini
+    // dibuka langsung dari file:// atau lewat http:// biasa, browser akan selalu
+    // menolak izin kamera — ini penyebab paling umum notif "tidak bisa akses
+    // kamera". Deteksi dari awal supaya pesannya jelas, bukan cuma "izin ditolak".
+    if(!window.isSecureContext){
+        toast('Kamera custom butuh halaman HTTPS (bukan dibuka langsung dari file). Pakai kamera bawaan HP dulu ya','error');
+        document.getElementById('lb-photo-input-camera').click();
+        return;
+    }
+    let stream;
+    try{
+        stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:lbCamFacing}, audio:false});
+    }catch(err1){
+        // Kemungkinan kamera dengan facingMode yang diminta tidak ada (mis. laptop
+        // cuma punya kamera depan) → coba lagi tanpa syarat facingMode sama sekali.
+        try{
+            stream=await navigator.mediaDevices.getUserMedia({video:true, audio:false});
+        }catch(err2){
+            const pesan=lbPesanErrorKamera(err2||err1);
+            toast(pesan,'error');
+            document.getElementById('lb-photo-input-camera').click(); // fallback kamera native
+            return;
+        }
+    }
+    lbCamStream=stream;
+    const modal=document.getElementById('lb-camera-modal');
+    modal.style.display='flex';
+    const video=document.getElementById('lb-cam-video');
+    video.srcObject=stream;
+    try{ await video.play(); }catch(e){ /* abaikan, browser lama kadang lempar promise error tapi video tetap jalan */ }
+
+    // Lokasi: pakai cache kalau masih berlaku (supaya langsung muncul), lalu tetap
+    // minta yang terbaru di background — begitu selesai, overlay ikut diperbarui.
+    lbCamLokasiPreview=(lbWatermarkLoc && (Date.now()-lbWatermarkLoc.ts<LB_WATERMARK_LOC_TTL))?lbWatermarkLoc.text:'';
+    lbAmbilLokasiWatermark().then(function(teks){ lbCamLokasiPreview=teks; lbDrawCameraOverlay(); });
+
+    lbStartOverlayLoop();
+}
+
+// Terjemahkan error getUserMedia jadi pesan yang jelas maksudnya, bukan cuma
+// "izin ditolak" generik — supaya user tahu harus ngapain.
+function lbPesanErrorKamera(err){
+    const nama=(err && err.name)||'';
+    if(nama==='NotAllowedError' || nama==='PermissionDeniedError'){
+        return 'Izin kamera ditolak. Buka pengaturan situs di browser, izinkan Kamera, lalu coba lagi';
+    }
+    if(nama==='NotFoundError' || nama==='DevicesNotFoundError'){
+        return 'Tidak ada kamera yang terdeteksi di perangkat ini';
+    }
+    if(nama==='NotReadableError' || nama==='TrackStartError'){
+        return 'Kamera sedang dipakai aplikasi lain, tutup aplikasi itu lalu coba lagi';
+    }
+    if(nama==='OverconstrainedError' || nama==='ConstraintNotSatisfiedError'){
+        return 'Kamera perangkat ini tidak cocok dengan pengaturan yang diminta';
+    }
+    if(nama==='SecurityError'){
+        return 'Akses kamera diblokir (halaman harus HTTPS)';
+    }
+    return 'Tidak bisa akses kamera'+(nama?' ('+nama+')':'')+', coba lagi atau pakai Galeri';
+}
+
+function lbStartOverlayLoop(){
+    if(lbCamOverlayTimer) clearInterval(lbCamOverlayTimer);
+    lbDrawCameraOverlay();
+    lbCamOverlayTimer=setInterval(lbDrawCameraOverlay,1000); // update tiap detik biar jam jalan live
+}
+
+function lbDrawCameraOverlay(){
+    const video=document.getElementById('lb-cam-video');
+    const overlay=document.getElementById('lb-cam-overlay');
+    if(!video||!overlay) return;
+    const w=video.clientWidth, h=video.clientHeight;
+    if(!w||!h) return;
+    overlay.width=w; overlay.height=h;
+    const ctx=overlay.getContext('2d');
+    ctx.clearRect(0,0,w,h);
+
+    const aktifEl=document.getElementById('lb-watermark-aktif');
+    if(!aktifEl || !aktifEl.checked) return; // watermark dimatikan → viewfinder polos saja
+
+    const namaMurni=(document.getElementById('lb-watermark-nama').value||'').trim()||'Karyawan';
+    const labelTeks='签到打卡-'+namaMurni;
+    const warnaTeks=lbGetWarnaWatermark();
+    const now=new Date();
+    lbGambarWatermark(ctx,w,h,{
+        jamTeks:lbFormatJamWatermark(now),
+        tglTeks:lbFormatTglWatermark(now),
+        labelTeks:labelTeks,
+        lokasiTeks:lbCamLokasiPreview,
+        warnaTeks:warnaTeks
+    });
+}
+
+function lbSwitchCameraFacing(){
+    lbCamFacing=(lbCamFacing==='environment')?'user':'environment';
+    if(lbCamStream) lbCamStream.getTracks().forEach(function(t){ t.stop(); });
+    navigator.mediaDevices.getUserMedia({video:{facingMode:lbCamFacing}, audio:false})
+        .then(function(stream){
+            lbCamStream=stream;
+            document.getElementById('lb-cam-video').srcObject=stream;
+        })
+        .catch(function(){ toast('Kamera depan/belakang tidak tersedia di perangkat ini','error'); });
+}
+
+function lbCaptureCameraPhoto(){
+    const video=document.getElementById('lb-cam-video');
+    if(!video || !video.videoWidth){ toast('Kamera belum siap, coba sebentar lagi','error'); return; }
+    const canvas=document.createElement('canvas');
+    canvas.width=video.videoWidth;
+    canvas.height=video.videoHeight;
+    const ctx=canvas.getContext('2d');
+    ctx.drawImage(video,0,0,canvas.width,canvas.height);
+    // Simpan sebagai foto ASLI (tanpa watermark dibakar dulu) — lbApplyWatermark()
+    // yang akan menempelkan watermark final, persis alur foto dari Galeri, supaya
+    // watermark tetap bisa diperbarui ulang (ganti nama/toggle) sesudahnya.
+    lbFotoB64Orig=canvas.toDataURL('image/jpeg',0.92);
+    lbCloseCamera();
+    lbApplyWatermark();
+    document.getElementById('lb-photo-preview').style.display='flex';
+    document.getElementById('lb-photo-area').style.display='none';
+}
+
+function lbCloseCamera(){
+    const modal=document.getElementById('lb-camera-modal');
+    if(modal) modal.style.display='none';
+    if(lbCamOverlayTimer){ clearInterval(lbCamOverlayTimer); lbCamOverlayTimer=null; }
+    if(lbCamStream){ lbCamStream.getTracks().forEach(function(t){ t.stop(); }); lbCamStream=null; }
+    const video=document.getElementById('lb-cam-video');
+    if(video) video.srcObject=null;
+}
+
+function lbClearPhoto(){
+    lbFotoB64='';
+    lbFotoB64Orig='';
+    lbSetPhotoThumb('');
+    document.getElementById('lb-photo-preview').style.display='none';
+    document.getElementById('lb-photo-area').style.display='block';
+    const ci=document.getElementById('lb-photo-input-camera'),gi=document.getElementById('lb-photo-input-gallery');
+    if(ci)ci.value='';if(gi)gi.value='';
+}
+
+// ── Modal Input/Edit Lembur ──
+function openLemburModal(dateStrOrId){
+    document.getElementById('form-lembur').reset();
+    setGajiMode('lb','jam');
+    lbFotoB64='';
+    lbClearPhoto();
+    document.getElementById('lb-watermark-nama').value=lbGetNamaKaryawan();
+    // Jika argumen cocok dengan salah satu ID lembur yang ada → mode edit.
+    const existing=dateStrOrId?lemburData.find(l=>l.id===dateStrOrId):null;
+    if(existing){
+        editLemburId=existing.id;
+        document.getElementById('modal-lembur-title').textContent='Edit Lembur';
+        document.getElementById('lb-tanggal').value=existing.tanggal;
+        document.getElementById('lb-jenis').value=existing.jenisHari||'kerja';
+        document.getElementById('lb-jam-mulai').value=existing.jamMulai;
+        document.getElementById('lb-jam-selesai').value=existing.jamSelesai;
+        document.getElementById('lb-istirahat').value=existing.istirahatMenit||'';
+        document.getElementById('lb-gaji-jam').value=existing.upahJam?Math.round(existing.upahJam).toLocaleString('id-ID'):'';
+        document.getElementById('lb-catatan').value=existing.catatan||'';
+        if(existing.fotoUrl){
+            lbFotoB64=existing.fotoUrl;
+            lbFotoB64Orig=existing.fotoUrl;
+            lbSetPhotoThumb(existing.fotoUrl);
+            document.getElementById('lb-photo-preview').style.display='flex';
+            document.getElementById('lb-photo-area').style.display='none';
+        }
+        document.getElementById('lb-del-section').classList.remove('hidden');
+        const capId=existing.id;
+        document.getElementById('lb-del-btn').onclick=()=>doDeleteLembur(capId);
+        document.getElementById('lb-submit-btn').innerHTML='<i class="fas fa-floppy-disk"></i> Update';
+    }else{
+        editLemburId=null;
+        document.getElementById('modal-lembur-title').textContent='Input Lembur';
+        document.getElementById('lb-tanggal').value=(typeof dateStrOrId==='string'&&dateStrOrId)?dateStrOrId:todayStr();
+        document.getElementById('lb-istirahat').value='';
+        document.getElementById('lb-del-section').classList.add('hidden');
+        document.getElementById('lb-submit-btn').innerHTML='<i class="fas fa-floppy-disk"></i> Simpan';
+        lbAutoJenisHari();
+
+        // Isi otomatis dari Pengaturan Lembur (kalau ada), supaya tidak perlu ketik ulang tiap kali.
+        const gDefJam=lbGetGajiJamDefault();
+        const gDefBulan=lbGetGajiBulananDefault();
+        document.getElementById('lb-gaji-jam').value=gDefJam;
+        document.getElementById('lb-gaji-bulan').value=gDefBulan;
+        if(!gDefJam && gDefBulan){
+            setGajiMode('lb','bulan'); // cuma ada default gaji bulanan → langsung pakai mode Per Bulan
+        }
+    }
+    lbCalcPreview();
+    document.getElementById('modal-lembur').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+}
+function closeLemburModal(){
+    document.getElementById('modal-lembur').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+    editLemburId=null;
+}
+async function doDeleteLembur(id){
+    if(!(await askConfirm('Hapus data lembur ini? Data yang dihapus tidak bisa dikembalikan.')))return;
+    lemburData=lemburData.filter(l=>l.id!==id);
+    closeLemburModal();
+    // Jika modal detail sedang terbuka untuk tanggal yang sama, refresh isinya juga.
+    const detailModal=document.getElementById('modal-lembur-detail');
+    if(detailModal&&!detailModal.classList.contains('hidden'))renderLemburDetailList(lbSelectedDate);
+    renderLembur();
+    sound('ok');toast('Lembur dihapus','success');
+    setSync('saving');
+    gsCall('hapusLembur',id).then(()=>setSync('ok')).catch(()=>{setSync('error');toast('Gagal hapus lembur','error');});
+}
+
+// ── Modal Detail Lembur (popup ringkasan, muncul saat tanggal diklik) ──
+function openLemburDetailModal(dateStr){
+    lbSelectedDate=dateStr;
+    const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+    const dow=new Date(dateStr+'T00:00:00').getDay();
+    document.getElementById('lb-detail-day').textContent=HARI[dow]+(dateStr===todayStr()?' · Hari ini':'');
+    document.getElementById('lb-detail-date').textContent=dateID(dateStr)||dateStr;
+    const inf=lbInfoHari(dateStr);
+    const merah=(inf.nas||(!inf.cuti&&(dow===0||dow===6)));
+    const box=document.getElementById('lb-detail-info');
+    box.style.background=merah?'#fff1f2':'#f8fafc';
+    box.style.border='1px solid '+(merah?'#fecdd3':'#e2e8f0');
+    box.style.color=merah?'#9f1239':'#475569';
+    box.innerHTML=lbInfoTeks(dateStr);
+    renderLemburDetailList(dateStr);
+    document.getElementById('modal-lembur-detail').classList.remove('hidden');
+    document.body.classList.add('modal-open');
+}
+function closeLemburDetailModal(){
+    document.getElementById('modal-lembur-detail').classList.add('hidden');
+    document.body.classList.remove('modal-open');
+}
+function renderLemburDetailList(dateStr){
+    const entries=lemburData.filter(l=>l.tanggal===dateStr);
+    const wrap=document.getElementById('lb-detail-list');
+    document.getElementById('lb-detail-add').style.display=entries.length?'none':'flex';
+    if(!entries.length){
+        wrap.innerHTML='<div style="text-align:center;padding:14px 8px 6px;color:#94a3b8;"><i class="fas fa-mug-hot" style="font-size:24px;display:block;margin-bottom:8px;color:#c7d2fe;"></i><div style="font-size:12px;font-weight:700;color:#64748b;">Belum ada lembur</div><div style="font-size:10.5px;margin-top:2px;">Ketuk + untuk input lembur di tanggal ini.</div></div>';
+        return;
+    }
+    wrap.innerHTML=entries.map(l=>{
+        const lid=l.id.replace(/'/g,"\\'");
+        const jb=l.jenisHari==='libur'?'<span class="bdg" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;">Libur</span>':'<span class="bdg" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">Kerja</span>';
+        const fotoHtml=(function(){
+            if(!l.fotoUrl) return '';
+            const rawSrc=l.fotoUrl;
+            const candidates=toDriveImgCandidates(rawSrc);
+            const candidatesAttr=JSON.stringify(candidates).replace(/'/g,'&#39;').replace(/"/g,'&quot;');
+            const slotId='lb-detail-foto-'+(l.id||'').replace(/[^a-zA-Z0-9_-]/g,'');
+            const escJs=(s)=>String(s||'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+            const lbArgs="'"+escJs(rawSrc)+"','"+escJs('Foto Lembur '+l.tanggal)+"'";
+            return '<div id="'+slotId+'" style="margin-top:8px;background:#f8fafc;border-radius:9px;border:1px solid #e2e8f0;overflow:hidden;text-align:center;">'
+                +'<img src="'+candidates[0]+'" data-candidates="'+candidatesAttr+'" data-idx="0" style="width:100%;height:auto;max-height:280px;object-fit:contain;cursor:pointer;display:block;margin:0 auto;" onerror="imgFallback(this,\''+slotId+'\')" onclick="openPhotoLightbox('+lbArgs+')"/>'
+                +'<div id="'+slotId+'-broken" onclick="openPhotoLightbox('+lbArgs+')" style="display:none;align-items:center;justify-content:center;height:70px;color:#94a3b8;font-size:11px;gap:6px;cursor:pointer;"><i class="fas fa-image-slash"></i> Foto tidak tampil, klik untuk coba buka</div>'
+            +'</div>';
+        })();
+        return '<div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">'+
+            '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'+
+                '<div style="font-size:12px;font-weight:800;color:#0f172a;">'+l.jamMulai+' – '+l.jamSelesai+(l.jamAbsenPulang?' <span style="color:#0ea5e9;font-weight:700;">(Pulang '+l.jamAbsenPulang+')</span>':'')+'</div>'+
+                jb+
+            '</div>'+
+            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;background:#f8fafc;border-radius:9px;padding:8px 4px;">'+
+                '<div><div style="font-size:8px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Durasi</div><div style="font-size:12px;font-weight:800;color:#64748b;">'+(+l.totalJam).toFixed(1)+'</div></div>'+
+                '<div><div style="font-size:8px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Jam Lembur</div><div style="font-size:12px;font-weight:900;color:#4f46e5;">'+(+l.jamEkuivalen).toFixed(1)+'</div></div>'+
+                '<div><div style="font-size:8px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Gaji/Jam</div><div style="font-size:11px;font-weight:700;color:#64748b;">'+(l.upahJam?'Rp'+Math.round(l.upahJam).toLocaleString('id-ID'):'-')+'</div></div>'+
+                '<div><div style="font-size:8px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Hasil</div><div style="font-size:11px;font-weight:900;color:#059669;">'+(l.totalUpah?'Rp'+Math.round(l.totalUpah).toLocaleString('id-ID'):'-')+'</div></div>'+
+            '</div>'+
+            (l.catatan?'<div style="font-size:11px;color:#475569;margin-top:8px;"><i class="fas fa-note-sticky" style="color:#94a3b8;"></i> '+l.catatan+'</div>':'')+
+            fotoHtml+
+            '<div style="display:flex;gap:8px;margin-top:10px;">'+
+                '<button onclick="lbDetailEdit(\''+lid+'\')" style="flex:1;background:#eef2ff;color:#4338ca;border:1.5px solid #c7d2fe;padding:8px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-pen"></i> Edit</button>'+
+                '<button onclick="lbDetailDelete(\''+lid+'\')" style="flex:1;background:#fff1f2;color:#be123c;border:1.5px solid #fecdd3;padding:8px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;"><i class="fas fa-trash-alt"></i> Hapus</button>'+
+            '</div>'+
+        '</div>';
+    }).join('');
+}
+function lbDetailEdit(id){
+    closeLemburDetailModal();
+    openLemburModal(id);
+}
+function lbDetailDelete(id){
+    doDeleteLembur(id);
+}
+function lbDetailAddNew(){
+    const d=lbSelectedDate;
+    closeLemburDetailModal();
+    openLemburModal(d);
+}
+
+// ── Kalender ──
+// ── Chart lembur per bulan (lipat) ──
+let lbChartOpen=false,lbChartMode='jam';
+function lbChartToggle(){
+    lbChartOpen=!lbChartOpen;
+    document.getElementById('lb-chart-body').style.display=lbChartOpen?'block':'none';
+    document.getElementById('lb-chart-chev').style.transform=lbChartOpen?'rotate(180deg)':'';
+    if(lbChartOpen)renderLemburChart();
+}
+function lbChartSetMode(m){lbChartMode=m;renderLemburChart();}
+function lbChartPick(i){lbCalMonth=i;renderLembur();}
+function renderLemburChart(){
+    const sumEl=document.getElementById('lb-chart-sum');
+    if(!sumEl)return;
+    const jam=new Array(12).fill(0),rp=new Array(12).fill(0);
+    lemburData.forEach(l=>{
+        if(!l.tanggal||l.tanggal.slice(0,4)!==String(lbCalYear))return;
+        const m=parseInt(l.tanggal.slice(5,7),10)-1;
+        if(m<0||m>11)return;
+        jam[m]+=parseFloat(l.jamEkuivalen)||0;rp[m]+=parseFloat(l.totalUpah)||0;
+    });
+    const tJam=jam.reduce((a,b)=>a+b,0),tRp=rp.reduce((a,b)=>a+b,0);
+    sumEl.textContent=lbCalYear+' · '+tJam.toFixed(1)+' jam · Rp '+Math.round(tRp).toLocaleString('id-ID');
+    if(!lbChartOpen)return;
+    const isJam=lbChartMode==='jam',D=isJam?jam:rp,mx=Math.max.apply(null,D)||1;
+    const act='background:#4f46e5;color:#fff;',off='background:transparent;color:#64748b;';
+    const tj=document.getElementById('lb-chart-t-jam'),tr=document.getElementById('lb-chart-t-rp');
+    tj.style.cssText=tj.style.cssText+';'+(isJam?act:off);tr.style.cssText=tr.style.cssText+';'+(!isJam?act:off);
+    const fmt=v=>isJam?v.toFixed(1)+' j':(v>=1000000?(v/1000000).toFixed(1)+' jt':Math.round(v/1000)+' rb');
+    let h='',l='';
+    for(let i=0;i<12;i++){
+        const on=i===lbCalMonth,ht=Math.max(3,D[i]/mx*92);
+        h+='<div onclick="lbChartPick('+i+')" style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:3px;cursor:pointer;"><span style="font-size:8px;font-weight:700;color:'+(on?'#4f46e5':'#94a3b8')+';white-space:nowrap;">'+(D[i]>0?fmt(D[i]):'')+'</span><div class="bar3d" style="height:'+ht+'px;--c:'+(on?'#4f46e5':(D[i]>0?'#a5b4fc':'#e2e8f0'))+';"></div></div>';
+        l+='<div style="flex:1;min-width:0;text-align:center;font-size:9px;font-weight:'+(on?800:600)+';color:'+(on?'#4f46e5':'#94a3b8')+';">'+LB_BULAN[i].slice(0,3)+'</div>';
+    }
+    document.getElementById('lb-chart-bars').innerHTML=h;
+    document.getElementById('lb-chart-lbl').innerHTML=l;
+}
+function lbChangeMonth(delta){
+    lbCalMonth+=delta;
+    if(lbCalMonth<0){lbCalMonth=11;lbCalYear--;}
+    if(lbCalMonth>11){lbCalMonth=0;lbCalYear++;}
+    renderLembur();
+}
+function lbSelectDate(dateStr){
+    lbSelectedDate=dateStr;
+    renderLemburCalendar();
+    openLemburDetailModal(dateStr);
+}
+function lbRenderCalLegend(){
+    const el=document.getElementById('lb-leg-hari');
+    if(!el) return;
+    const pre=lbCalYear+'-'+String(lbCalMonth+1).padStart(2,'0')+'-';
+    const items=[];
+    // Akhir pekan sengaja tidak dimasukkan ke daftar (merahnya sudah jelas di kalender)
+    Object.keys(LIBUR_NASIONAL).filter(x=>x.indexOf(pre)===0).forEach(k=>items.push({d:parseInt(k.slice(8),10),n:LIBUR_NASIONAL[k],cuti:false}));
+    Object.keys(CUTI_BERSAMA).filter(x=>x.indexOf(pre)===0).forEach(k=>items.push({d:parseInt(k.slice(8),10),n:CUTI_BERSAMA[k],cuti:true}));
+    items.sort((a,b)=>a.d-b.d);
+    const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    el.innerHTML=items.map(it=>'<div style="display:flex;align-items:center;gap:4px;"><b style="color:'+(it.cuti?'#0f172a':'#f43f5e')+';font-weight:800;">'+it.d+'</b>'+(it.cuti?'<span style="width:5px;height:5px;border-radius:50%;background:#94a3b8;display:inline-block;"></span>':'')+' : '+esc(it.n)+'</div>').join('');
+}
+function lbInfoTeks(ds){
+    const info=lbInfoHari(ds);
+    const dow=new Date(ds+'T00:00:00').getDay();
+    if(info.nas) return '<i class="fas fa-flag" style="color:#f43f5e;"></i> <b style="color:#be123c;">Libur nasional:</b> '+info.nama;
+    if(info.cuti) return '<i class="fas fa-calendar-day" style="color:#64748b;"></i> <b style="color:#0f172a;">Cuti bersama:</b> '+info.nama+' <span style="color:#94a3b8;font-weight:600;">(tetap hari kerja)</span>';
+    if(dow===0||dow===6) return '<i class="fas fa-calendar-week" style="color:#f43f5e;"></i> Akhir pekan';
+    return '<i class="fas fa-briefcase" style="color:#64748b;"></i> Hari kerja';
+}
+function lbRenderCalInfo(){
+    const el=document.getElementById('lb-cal-info');
+    if(!el) return;
+    const ds=lbSelectedDate||todayStr(); // belum ada tanggal dipilih → tampilkan keterangan hari ini
+    el.innerHTML='<b>'+(ds===todayStr()?'Hari ini · ':'')+dateID(ds)+'</b> — '+lbInfoTeks(ds);
+    el.style.display='block';
+}
+function renderLemburCalendar(){
+    if(lbCalYear===null){const t=new Date();lbCalYear=t.getFullYear();lbCalMonth=t.getMonth();}
+    document.getElementById('lb-cal-title').textContent=LB_BULAN[lbCalMonth]+' '+lbCalYear;
+    const jamPerHari={};
+    lemburData.forEach(l=>{if(!l.tanggal)return;jamPerHari[l.tanggal]=(jamPerHari[l.tanggal]||0)+(parseFloat(l.jamEkuivalen)||0);});
+    const first=new Date(lbCalYear,lbCalMonth,1);
+    const startDow=first.getDay();
+    const daysInMonth=new Date(lbCalYear,lbCalMonth+1,0).getDate();
+    const todayS=todayStr();
+    let html='';
+    for(let i=0;i<startDow;i++)html+='<div></div>';
+    for(let d=1;d<=daysInMonth;d++){
+        const ds=lbCalYear+'-'+String(lbCalMonth+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+        const jam=jamPerHari[ds]||0;
+        const isToday=ds===todayS,isSel=ds===lbSelectedDate;
+        const dow=new Date(lbCalYear,lbCalMonth,d).getDay();
+        const info=lbInfoHari(ds);
+        const isRed=(dow===0||dow===6||info.nas);   // Sabtu, Minggu, libur nasional = merah
+        let style='position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;cursor:pointer;font-size:11px;font-weight:700;gap:1px;';
+        if(jam>0)style+='background:#818cf8;color:#fff;';
+        else style+='background:'+(isRed?'#fff5f5':'#fff')+';color:'+(isRed?'#f43f5e':'#334155')+';';
+        if(isToday)style+='box-shadow:inset 0 0 0 2px #4f46e5;';
+        if(isSel&&jam===0)style+='background:#eef2ff;';
+        // Cuti bersama: angka tetap hitam (tidak merah) + titik kecil penanda
+        const titik=info.cuti?'<span style="width:4px;height:4px;border-radius:50%;background:'+(jam>0?'#fff':'#94a3b8')+';display:block;"></span>':'';
+        const jamTxt=jam>0?'<span style="font-size:8px;font-weight:800;">'+jam.toFixed(1)+'j</span>':'';
+        const title=info.nama?(' title="'+(info.nas?'Libur nasional: ':'Cuti bersama: ')+info.nama.replace(/"/g,'&quot;')+'"'):'';
+        html+='<div'+title+' style="'+style+'" onclick="lbSelectDate(\''+ds+'\')">'+d+jamTxt+titik+'</div>';
+    }
+    document.getElementById('lb-cal-grid').innerHTML=html;
+    lbRenderCalLegend();
+    lbRenderCalInfo();
+}
+
+// Tampilkan badge "naik/turun X% dari bulan lalu" — netral (bukan hijau=bagus/
+// merah=jelek) karena lembur naik belum tentu "baik", cuma info tren saja.
+function lbSetDelta(elId,now,prev){
+    const el=document.getElementById(elId);
+    if(!el) return;
+    if(!prev){ el.style.display='none'; el.innerHTML=''; return; }
+    const persen=((now-prev)/prev*100);
+    const naik=persen>=0;
+    el.style.display='inline-flex';
+    el.style.color=naik?'#059669':'#dc2626';
+    el.innerHTML='<i class="fas fa-arrow-'+(naik?'up':'down')+'" style="font-size:8px;"></i> '+Math.abs(persen).toFixed(0)+'% vs bulan lalu';
+}
+
+function renderLembur(){
+    if(lbCalYear===null){const t=new Date();lbCalYear=t.getFullYear();lbCalMonth=t.getMonth();}
+    renderLemburCalendar();
+    renderLemburChart();
+    const bulanKey=lbCalYear+'-'+String(lbCalMonth+1).padStart(2,'0');
+    const bulanIni=lemburData.filter(l=>(l.tanggal||'').startsWith(bulanKey));
+    const totalDurasi=bulanIni.reduce((s,l)=>s+(parseFloat(l.totalJam)||0),0);
+    const totalLembur=bulanIni.reduce((s,l)=>s+(parseFloat(l.jamEkuivalen)||0),0);
+    const totalUpah=bulanIni.reduce((s,l)=>s+(parseFloat(l.totalUpah)||0),0);
+
+    // Bulan sebelumnya, buat pembanding tren (naik/turun berapa % dari bulan lalu)
+    let prevMonth=lbCalMonth-1,prevYear=lbCalYear;
+    if(prevMonth<0){prevMonth=11;prevYear--;}
+    const prevKey=prevYear+'-'+String(prevMonth+1).padStart(2,'0');
+    const bulanLalu=lemburData.filter(l=>(l.tanggal||'').startsWith(prevKey));
+    const prevDurasi=bulanLalu.reduce((s,l)=>s+(parseFloat(l.totalJam)||0),0);
+    const prevLembur=bulanLalu.reduce((s,l)=>s+(parseFloat(l.jamEkuivalen)||0),0);
+    const prevUpah=bulanLalu.reduce((s,l)=>s+(parseFloat(l.totalUpah)||0),0);
+
+    document.getElementById('lb-sum-durasi').textContent=totalDurasi.toFixed(1);
+    document.getElementById('lb-sum-lembur').textContent=totalLembur.toFixed(1);
+    document.getElementById('lb-sum-upah').textContent='Rp '+Math.round(totalUpah).toLocaleString('id-ID');
+    lbSetDelta('lb-sum-durasi-delta',totalDurasi,prevDurasi);
+    lbSetDelta('lb-sum-lembur-delta',totalLembur,prevLembur);
+    lbSetDelta('lb-sum-upah-delta',totalUpah,prevUpah);
+    document.getElementById('lb-sum-entri').textContent=bulanIni.length+' entri bulan ini'+(bulanIni.length?' · rata-rata '+(totalLembur/bulanIni.length).toFixed(1)+' jam lembur/entri':'');
+    const tb=document.getElementById('lb-tbody');
+    if(!bulanIni.length){tb.innerHTML='<tr><td colspan="10" style="text-align:center;padding:36px;color:#94a3b8;font-size:12px;">Belum ada data lembur bulan ini. Klik tanggal di kalender untuk mulai input.</td></tr>';return;}
+    let no=0;
+    tb.innerHTML=[...bulanIni].sort((a,b)=>a.tanggal>b.tanggal?1:-1).map(l=>{
+        no++;
+        const lid=l.id.replace(/'/g,"\\'");
+        const jb=l.jenisHari==='libur'?'<span class="bdg" style="background:#fff1f2;color:#be123c;border:1px solid #fecdd3;">Libur</span>':'<span class="bdg" style="background:#eef2ff;color:#4338ca;border:1px solid #c7d2fe;">Kerja</span>';
+        const indikator=[
+            l.fotoUrl?'<i class="fas fa-camera" title="Ada foto bukti" style="color:#4f46e5;"></i>':'',
+            l.jamAbsenPulang?'<i class="fas fa-fingerprint" title="Absen pulang: '+l.jamAbsenPulang+'" style="color:#0ea5e9;"></i>':''
+        ].filter(Boolean).join(' ');
+        return '<tr><td style="text-align:center;color:#94a3b8;font-weight:700;">'+no+'</td>'+
+            '<td style="padding-left:14px;white-space:nowrap;"><span style="font-weight:700;font-size:11px;display:block;">'+l.tanggal+'</span><span style="font-size:9px;color:#94a3b8;">'+dateID(l.tanggal)+'</span></td>'+
+            '<td style="white-space:nowrap;font-size:11px;">'+l.jamMulai+' – '+l.jamSelesai+(l.jamAbsenPulang?' <span style="color:#94a3b8;">(Pulang '+l.jamAbsenPulang+')</span>':'')+(indikator?'<div style="margin-top:3px;font-size:11px;display:flex;gap:6px;">'+indikator+'</div>':'')+'</td>'+
+            '<td>'+jb+'</td>'+
+            '<td style="text-align:center;font-weight:700;color:#64748b;">'+(+l.totalJam).toFixed(1)+'</td>'+
+            '<td style="text-align:center;font-weight:900;color:#4f46e5;">'+(+l.jamEkuivalen).toFixed(1)+'</td>'+
+            '<td style="text-align:center;font-size:11px;color:#64748b;">'+(l.upahJam?'Rp '+Math.round(l.upahJam).toLocaleString('id-ID'):'-')+'</td>'+
+            '<td style="font-size:11px;color:#059669;font-weight:800;">'+(l.totalUpah?'Rp '+Math.round(l.totalUpah).toLocaleString('id-ID'):'-')+'</td>'+
+            '<td style="min-width:110px;white-space:normal;line-height:1.4;color:#475569;">'+(l.catatan||'<span style="color:#cbd5e1;font-style:italic;">-</span>')+'</td>'+
+            '<td style="text-align:center;white-space:nowrap;">'+
+                '<button onclick="openLemburModal(\''+lid+'\')" style="background:none;border:none;cursor:pointer;padding:5px 6px;border-radius:6px;color:#94a3b8;"><i class="fas fa-pen" style="font-size:11px;"></i></button>'+
+                '<button onclick="doDeleteLembur(\''+lid+'\')" style="background:none;border:none;cursor:pointer;padding:5px 6px;border-radius:6px;color:#94a3b8;"><i class="fas fa-trash-can" style="font-size:11px;"></i></button>'+
+            '</td></tr>';
+    }).join('');
+}
+let _photoLightboxCurrentUrl='';
+let _photoLightboxCurrentCaption='';
+function openPhotoLightbox(url, caption){
+    if(!url) return;
+    const box=document.getElementById('photo-lightbox');
+    const img=document.getElementById('photo-lightbox-img');
+    const broken=document.getElementById('photo-lightbox-broken');
+    const capEl=document.getElementById('photo-lightbox-caption');
+    const linkEl=document.getElementById('photo-lightbox-openlink');
+
+    _photoLightboxCurrentUrl=url;
+    _photoLightboxCurrentCaption=caption||'';
+
+    broken.style.display='none';
+    img.style.display='block';
+    capEl.textContent=caption||'';
+    capEl.style.display=caption?'block':'none';
+    linkEl.href=url;
+
+    if(url.indexOf('data:')===0){
+        img.removeAttribute('data-candidates');
+        img.onerror=function(){ img.style.display='none'; broken.style.display='flex'; };
+        img.src=url;
+    } else {
+        const candidates=toDriveImgCandidates(url);
+        img.dataset.candidates=JSON.stringify(candidates);
+        img.dataset.idx='0';
+        img.onerror=function(){ imgFallback(this,'photo-lightbox'); };
+        img.src=candidates[0];
+    }
+
+    box.style.display='flex';
+    document.body.classList.add('modal-open');
+    document.addEventListener('keydown', _photoLightboxEscHandler);
+}
+function closePhotoLightbox(){
+    const box=document.getElementById('photo-lightbox');
+    box.style.display='none';
+    document.getElementById('photo-lightbox-img').src='';
+    document.body.classList.remove('modal-open');
+    document.removeEventListener('keydown', _photoLightboxEscHandler);
+}
+function _photoLightboxEscHandler(e){ if(e.key==='Escape') closePhotoLightbox(); }
+
+// Unduh foto yang lagi tampil di lightbox.
+// - Foto base64 (data:...) → langsung diunduh lewat elemen <a download>.
+// - Foto link Google Drive → dialihkan ke endpoint uc?export=download supaya
+//   browser mengunduh FILE-nya langsung (bukan cuma buka halaman preview Drive).
+// - Link lain (non-Drive) → dibuka di tab baru sebagai upaya terbaik.
+function downloadPhotoLightbox(){
+    const url=_photoLightboxCurrentUrl;
+    if(!url){ toast('Tidak ada foto untuk diunduh','error'); return; }
+    const namaBersih=(_photoLightboxCurrentCaption||'foto').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'foto';
+
+    if(url.indexOf('data:')===0){
+        const mimeMatch=url.match(/^data:(image\/[a-zA-Z0-9.+-]+);/);
+        let ext=mimeMatch?mimeMatch[1].split('/')[1]:'jpg';
+        if(ext==='jpeg')ext='jpg';
+        const a=document.createElement('a');
+        a.href=url;
+        a.download=namaBersih+'.'+ext;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        return;
+    }
+
+    let driveId='';
+    let m=url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if(m) driveId=m[1];
+    if(!driveId){ m=url.match(/[?&]id=([a-zA-Z0-9_-]+)/); if(m) driveId=m[1]; }
+
+    const downloadUrl=driveId?('https://drive.google.com/uc?export=download&id='+driveId):url;
+    window.open(downloadUrl,'_blank');
+}
+
+</script>
+<script>
+// ── Konfirmasi hapus custom (pengganti window.confirm) ──────────────
+// Pemakaian: if(!(await askConfirm('Pesan konfirmasi...')))return;
+let _confirmResolve = null;
+function askConfirm(message, okLabel){
+    return new Promise(function(resolve){
+        _confirmResolve = resolve;
+        document.getElementById('confirm-modal-msg').textContent = message;
+        document.getElementById('confirm-modal-ok').innerHTML = '<i class="fas fa-trash-alt"></i> ' + (okLabel || 'Hapus');
+        document.getElementById('confirm-modal').style.display = 'flex';
+        document.body.classList.add('modal-open');
+    });
+}
+function _closeConfirmModal(result){
+    document.getElementById('confirm-modal').style.display = 'none';
+    document.body.classList.remove('modal-open');
+    if(_confirmResolve){ var r = _confirmResolve; _confirmResolve = null; r(result); }
+}
+document.getElementById('confirm-modal-cancel').addEventListener('click', function(){ _closeConfirmModal(false); });
+document.getElementById('confirm-modal-ok').addEventListener('click', function(){ _closeConfirmModal(true); });
+document.getElementById('confirm-modal').addEventListener('click', function(e){ if(e.target === this) _closeConfirmModal(false); });
+
+(function renderVersionCard(){
+  try{
+    const r=APP_RELEASES[0],el=document.getElementById('app-version-card');
+    if(!el||!r)return;
+    el.innerHTML='<div style="font-weight:700;color:#475569;">'+APP_NAME+'</div>'
+      +'<div>Versi '+r.v+' · '+r.tgl+' · '+r.jam+' WIB · '+r.cat+'</div>';
+  }catch(e){}
+})();
+</script>
+<script>(function(){
+const $=id=>document.getElementById(id);
+const baca=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const tulis=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let daftarNama=[];try{daftarNama=JSON.parse(baca('lemburan_users'))||[]}catch(e){}
+let mode='masuk',pilih='',isi='',sibuk=false;
+function buka(v){
+  if(v==='cepat'&&!daftarNama.length)v='masuk';
+  const f=v==='masuk'||v==='daftar',d=v==='daftar';
+  ['cepat','pin'].forEach(x=>$(x).hidden=x!==v);$('form').hidden=!f;
+  if(f){
+    mode=v;$('form').reset();$('pesan').textContent='';
+    $('judul').textContent=d?'Buat akun':'Masuk';
+    $('ket').textContent=d?'Username, PIN, dan kode undangan':'Isi username dan PIN Anda';
+    $('aksi').textContent=d?'Buat akun':'Masuk';
+    $('ulang').hidden=$('undang').hidden=!d;
+    $('alih').textContent=d?'Sudah punya akun? Masuk':'Belum punya akun? Buat akun';
+    $('alih').onclick=()=>buka(d?'masuk':'daftar');
+  }
+  if(v==='cepat'){
+    $('daftarOrang').textContent='';
+    daftarNama.forEach(n=>{
+      const b=document.createElement('button');b.type='button';b.className='orang';
+      const a=document.createElement('span');a.className='av';a.textContent=n[0];
+      b.append(a,n);b.onclick=()=>bukaPin(n);$('daftarOrang').append(b);
+    });
+  }
+}
+function titik(){[...$('titik').children].forEach((d,i)=>d.className=i<isi.length?'isi':'')}
+function bukaPin(n){pilih=n;isi='';$('halo').textContent=n;$('foto').textContent=n[0];$('pesanPin').textContent='';titik();buka('pin')}
+async function minta(fn,args,pesan){
+  if(!isGAS()){pesan.textContent='API_URL belum diisi di index.html.';return}
+  sibuk=true;$('aksi').disabled=true;pesan.textContent='Memeriksa…';
+  try{
+    const h=await gsCall(fn,...args);
+    if(!h||!h.token)throw new Error((h&&h.message)||'Gagal masuk.');
+    sesi=h.token;pesan.textContent='';
+    // Ganti user: buang data dan pengaturan user sebelumnya dari browser ini
+    if(baca('lemburan_pemilik')!==h.username){
+      try{Object.keys(localStorage).filter(k=>k.startsWith('lk_')||k===LOCAL_CACHE_KEY).forEach(k=>localStorage.removeItem(k))}catch(e){}
+      lemburData=[];tulis('lemburan_pemilik',h.username);
+    }
+    daftarNama=[h.username,...daftarNama.filter(n=>n!==h.username)];
+    tulis('lemburan_users',JSON.stringify(daftarNama));
+    $('login').hidden=true;document.body.classList.add('masuk');
+    renderLembur();loadAll(true);muatPengaturanLemburDariServer();
+  }catch(e){pesan.textContent=e.message}
+  finally{sibuk=false;$('aksi').disabled=false}
+}
+window.lgKirim=e=>{
+  e.preventDefault();if(sibuk)return;
+  const u=$('u').value.trim().toLowerCase(),p=$('p1').value,m=$('pesan');
+  if(!/^\d{4}$/.test(p)){m.textContent='PIN harus 4 angka.';return}
+  if(mode==='daftar'&&p!==$('p2').value){m.textContent='PIN ulangan tidak sama.';return}
+  minta(mode,mode==='daftar'?[u,p,$('kode').value.trim()]:[u,p],m);
+};
+async function tekan(k){
+  if(sibuk)return;
+  isi=k==='⌫'?isi.slice(0,-1):(isi+k).slice(0,4);$('pesanPin').textContent='';titik();
+  if(isi.length<4)return;
+  await minta('masuk',[pilih,isi],$('pesanPin'));isi='';titik();
+}
+['1','2','3','4','5','6','7','8','9','','0','⌫'].forEach(k=>{
+  const b=document.createElement('button');b.type='button';b.textContent=k;
+  if(!k)b.style.visibility='hidden';
+  if(k==='⌫')b.setAttribute('aria-label','Hapus');
+  b.onclick=()=>tekan(k);$('pad').append(b);
+});
+document.addEventListener('keydown',e=>{
+  if($('login').hidden||$('pin').hidden)return;
+  if(/^\d$/.test(e.key))tekan(e.key);else if(e.key==='Backspace')tekan('⌫');
+});
+window.lgBuka=buka;
+window.keluar=()=>location.reload();
+daftarNama.length?bukaPin(daftarNama[0]):buka('masuk');
+})();</script>
+</body>
+</html>
