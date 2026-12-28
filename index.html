@@ -309,6 +309,24 @@ body:not(.masuk) #app-wrap{visibility:hidden}
 #awal .punya{text-align:center;margin-top:14px;font-size:13px;color:#4b5565}
 #awal .punya button{border:0;background:none;color:var(--a);font:inherit;font-weight:700;padding:6px 2px}
 </style>
+<style>
+#login{overscroll-behavior:contain}
+#login main.kartu{flex:0 0 auto;width:calc(100% - 32px);max-width:388px;border-radius:24px;padding:30px 22px 28px;box-shadow:0 16px 40px #0f172a14}
+#cepat{font-family:'DM Sans',Inter,sans-serif}
+#cepat .merek,#cepat h1,#cepat b,#cepat .lain{font-family:Sora,Inter,sans-serif}
+#cepat .merek{font-size:23px;font-weight:800;color:var(--a);margin-bottom:18px}
+#cepat h1{font-size:clamp(19px,6vw,24px);color:#0f172a;margin-bottom:8px}
+#cepat p{margin-bottom:28px}
+#cepat .utama-user,#cepat .kecil{display:flex;flex-direction:column;align-items:center;border:0;background:none;width:100%;color:#0f172a;cursor:pointer}
+#cepat .utama-user .prf-bulat{width:96px;height:96px;font-size:38px;margin-bottom:16px;box-shadow:0 14px 30px color-mix(in srgb,var(--a) 28%,transparent)}
+#cepat .utama-user b{font-size:16px}
+#cepat small{font-size:12px;color:#8a93a3}
+#cepat .lainnya{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:20px}
+#cepat .kecil{width:auto;font-size:11px;gap:4px}
+#cepat .kecil .prf-bulat{width:44px;height:44px}
+#cepat .lain{width:100%;margin-top:28px;padding:16px;border:0;border-radius:14px;background:linear-gradient(100deg,var(--a2),var(--a));color:#fff;font-size:15px;font-weight:700;box-shadow:0 12px 26px color-mix(in srgb,var(--a) 30%,transparent)}
+#intip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 20px);left:50%;transform:translateX(-50%);white-space:nowrap;border:0;border-radius:20px;padding:10px 18px;background:#ffffffb3;color:#0f172a;font-size:12px;font-weight:700}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;700&family=Sora:ital,wght@0,700;0,800;1,800&display=swap">
 <style>
 :root{--a:#4f46e5;--a2:color-mix(in srgb,var(--a) 82%,#000);--a-tua:color-mix(in srgb,var(--a) 62%,#000);--a-soft:color-mix(in srgb,var(--a) 9%,#fff);--a-muda:color-mix(in srgb,var(--a) 30%,#fff);--a-mid:color-mix(in srgb,var(--a) 65%,#fff)}
@@ -333,9 +351,11 @@ body:not(.masuk) #app-wrap{visibility:hidden}
 </div>
 <main hidden>
   <section id="cepat" hidden>
-    <h1>Masuk cepat</h1><p>Pilih nama Anda</p>
+    <button type="button" id="intip" onclick="lgIntip()"><i class="fas fa-arrow-down"></i> Geser ke bawah untuk intip lembur</button>
+    <div class="merek">LemburanKu</div>
+    <h1>Selamat Datang Kembali</h1><p>Ketuk foto profil untuk masuk cepat</p>
     <div id="daftarOrang"></div>
-    <button class="link" onclick="lgBuka('masuk')">Pakai akun lain</button>
+    <button type="button" class="lain" onclick="lgBuka('masuk')">Masuk dengan akun lain</button>
   </section>
 
   <section id="pin" hidden>
@@ -471,7 +491,7 @@ body:not(.masuk) #app-wrap{visibility:hidden}
 <button type="button" data-grup="lembur" onclick="openLemburPengaturan()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span style="width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;"><i class="fas fa-gear"></i></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Pengaturan Lembur</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Gaji default, nama dan warna watermark foto, bahasa lokasi.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
 <div style="padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;"><div style="font-size:13px;font-weight:800;color:#0f172a;margin-bottom:10px;">Warna aplikasi</div><div id="tema-pilih" style="display:flex;gap:10px;flex-wrap:wrap;"></div></div>
 <button type="button" onclick="keluar()" style="width:100%;padding:13px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;">Keluar</button>
-<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.4.1 · 28 Des 2026 · 22:15 WIB · judul atas menjadi LemburanKu by Tedy</div>
+<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.5.0 · 28 Des 2026 · 22:23 WIB · tampilan masuk cepat baru</div>
 </div></div>
 </div></main>
 <nav id="app-nav">
@@ -2139,49 +2159,19 @@ function buka(v){
     $('alih').textContent=d?'Sudah punya akun? Masuk':'Belum punya akun? Buat akun';
     $('alih').onclick=()=>buka(d?'masuk':'daftar');
   }
+  document.querySelector('#login main').classList.toggle('kartu',v==='cepat');
   if(v==='cepat'){
     $('daftarOrang').textContent='';
-    daftarNama.forEach(n=>{
-      const b=document.createElement('button');b.type='button';b.className='orang';
-      const a=document.createElement('span');a.className='av';pasangFoto(a,n);
-      b.append(a,profil(n).nama||n);b.onclick=()=>bukaPin(n);$('daftarOrang').append(b);
+    const lain=document.createElement('div');lain.className='lainnya';
+    daftarNama.forEach((n,i)=>{
+      const b=document.createElement('button'),a=document.createElement('span'),t=document.createElement('b');
+      b.type='button';b.className=i?'kecil':'utama-user';a.className='prf-bulat';pasangFoto(a,n);
+      t.textContent=profil(n).nama||n;b.append(a,t);
+      if(!i){const u=document.createElement('small');u.textContent='@'+n;b.append(u)}
+      b.onclick=()=>bukaPin(n);(i?lain:$('daftarOrang')).append(b);
     });
+    $('daftarOrang').append(lain);
   }
-}
-const profil=u=>{try{return JSON.parse(baca('profil_'+u))||{}}catch(e){return {}}};
-function pasangFoto(el,u,foto){
-  const p=profil(u),f=foto===undefined?p.foto:foto;
-  el.style.backgroundImage=f?'url("'+f+'")':'';
-  el.textContent=f?'':(p.nama||u||'?')[0];
-}
-let fotoDraf='',bannerDraf='';
-const pemilik=()=>baca('lemburan_pemilik')||'';
-function segarkanProfil(){const u=pemilik();pasangFoto($('prf-mini'),u);$('prf-mini-nama').textContent=profil(u).nama||u||'Profil';$('prf-mini-user').textContent=u?'@'+u:''}
-window.bukaProfil=()=>{
-  const u=pemilik(),p=profil(u);fotoDraf=p.foto||'';bannerDraf=p.banner||p.foto||'';pratinjau();
-  $('prf-nama').value=p.nama||u;$('prf-user').value=u;pasangFoto($('prf-besar'),u);
-  $('modal-profil').classList.remove('hidden');document.body.classList.add('modal-open');
-};
-window.tutupProfil=()=>{$('modal-profil').classList.add('hidden');document.body.classList.remove('modal-open')};
-const pratinjau=()=>{$('prf-banner').hidden=!bannerDraf;if(bannerDraf)$('prf-banner').src=bannerDraf};
-window.hapusFotoProfil=()=>{fotoDraf=bannerDraf='';pasangFoto($('prf-besar'),pemilik(),'');pratinjau()};
-const K=$('crop-kanvas'),Z=$('crop-zoom');
-let gbr,gx=0,gy=0,tahan=null,hasil=[];
-function gambar(){
-  const sk=Math.max(K.width/gbr.width,K.height/gbr.height)*Z.value,w=gbr.width*sk,h=gbr.height*sk;
-  gx=Math.min(0,Math.max(K.width-w,gx));gy=Math.min(0,Math.max(K.height-h,gy));
-  const c=K.getContext('2d');c.fillStyle='white';c.fillRect(0,0,K.width,K.height);c.drawImage(gbr,gx,gy,w,h);
-}
-function langkah(n){
-  K.width=n?1002:480;K.height=n?560:480;Z.value=1;
-  const sk=Math.max(K.width/gbr.width,K.height/gbr.height);gx=(K.width-gbr.width*sk)/2;gy=(K.height-gbr.height*sk)/2;
-  $('crop-judul').textContent=n?'2 dari 2: Potong banner':'1 dari 2: Potong foto profil';
-  $('crop-bulat').hidden=!!n;$('crop-ok').textContent=n?'Selesai':'Lanjut ke banner';gambar();
-  $('crop-ok').onclick=()=>{
-    hasil[n]=K.toDataURL('image/jpeg',0.85);
-    if(!n)return langkah(1);
-    [fotoDraf,bannerDraf]=hasil;$('crop').hidden=true;pasangFoto($('prf-besar'),pemilik(),fotoDraf);pratinjau();
-  };
 }
 Z.oninput=()=>{
   const lama=Math.max(K.width/gbr.width,K.height/gbr.height),w=gbr.width*lama*(Z.dataset.z||1),r=gbr.width*lama*Z.value/w;
@@ -2265,6 +2255,17 @@ document.addEventListener('keydown',e=>{
   if(/^\d$/.test(e.key))tekan(e.key);else if(e.key==='Backspace')tekan('⌫');
 });
 window.lgBuka=buka;
+window.lgIntip=()=>{
+  const d=new Date(),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  const data=((loadLocalCache()||{}).lemburData||[]).filter(l=>(l.tanggal||'').startsWith(k));
+  const jumlah=f=>data.reduce((t,l)=>t+(parseFloat(l[f])||0),0);
+  const el=document.createElement('div');
+  el.innerHTML='<div>Lembur bulan ini</div><div style="font-size:26px;font-weight:800;color:#0f172a">'+jumlah('totalJam').toFixed(1)+' jam</div><div>Estimasi Rp '+Math.round(jumlah('totalUpah')).toLocaleString('id-ID')+'</div>';
+  popup(el);
+};
+let awalY=null;
+$('login').addEventListener('touchstart',e=>{awalY=$('cepat').hidden||$('login').scrollTop>0?null:e.touches[0].clientY},{passive:true});
+$('login').addEventListener('touchend',e=>{if(awalY!==null&&e.changedTouches[0].clientY-awalY>80)lgIntip();awalY=null});
 window.keluar=()=>location.reload();
 window.lgMulai=()=>daftarNama.length?bukaPin(daftarNama[0]):buka('daftar');
 window.lgMasuk=()=>buka('cepat');
