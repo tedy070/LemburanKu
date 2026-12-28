@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
-    <title>LemburanKu by Tedy</title>
+    <title>Lemburan</title>
     <link rel="icon" type="image/svg+xml" href="icon.svg">
     <link rel="apple-touch-icon" href="icon-180.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -289,6 +289,8 @@
 #login{position:fixed;inset:0;z-index:2000;max-width:none;overflow:auto;background:#eef1f9}#login main{width:100%;max-width:420px;margin:auto;flex:1 0 auto}
 body:not(.masuk) #app-wrap{visibility:hidden}
 #login[hidden]{display:none!important}
+.prf-bulat{display:grid;place-items:center;flex-shrink:0;border-radius:50%;background:#0f2154 center/cover no-repeat;color:#fff;font-weight:800;text-transform:uppercase;}
+#foto,#login .av{background-size:cover!important;background-position:center!important;}
 </style>
 </head>
 <body>
@@ -302,7 +304,7 @@ body:not(.masuk) #app-wrap{visibility:hidden}
 
   <section id="pin" hidden>
     <div id="foto"></div>
-    <h1>Lemburan</h1><p>Masukkan PIN untuk lanjut<br><small id="halo"></small></p>
+    <h1 style="margin-bottom:0">LemburanKu</h1><div style="font-size:12px;font-weight:600;color:#64748b;margin-bottom:10px">by Tedy</div><p>Masukkan PIN untuk lanjut<br><small id="halo"></small></p>
     <div id="titik"><i></i><i></i><i></i><i></i></div>
     <div id="pesanPin" role="alert"></div>
     <div id="pad"></div>
@@ -428,6 +430,7 @@ body:not(.masuk) #app-wrap{visibility:hidden}
     </div>
 </div>
 <div id="view-pengaturan" class="content-view hidden"><div style="display:flex;flex-direction:column;gap:8px;">
+<button type="button" onclick="bukaProfil()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span id="prf-mini" class="prf-bulat" style="width:46px;height:46px;font-size:18px;"></span><span style="flex:1;min-width:0;"><span id="prf-mini-nama" style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Profil</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Profil: ubah foto dan nama tampilan.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
 <button type="button" data-grup="lembur" onclick="openLemburKalkulator()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span style="width:38px;height:38px;border-radius:11px;background:#eef2ff;color:#4338ca;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;"><i class="fas fa-calculator"></i></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Kalkulator Lembur</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Hitung estimasi jam lembur dan hasilnya tanpa menyimpan data.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
 <button type="button" data-grup="lembur" onclick="openLemburPengaturan()" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;cursor:pointer;font-family:inherit;"><span style="width:38px;height:38px;border-radius:11px;background:#f1f5f9;color:#475569;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;"><i class="fas fa-gear"></i></span><span style="flex:1;min-width:0;"><span style="display:block;font-size:13px;font-weight:800;color:#0f172a;">Pengaturan Lembur</span><span style="display:block;font-size:10.5px;color:#64748b;margin-top:2px;">Gaji default, nama dan warna watermark foto, bahasa lokasi.</span></span><i class="fas fa-chevron-right" style="color:#cbd5e1;font-size:11px;"></i></button>
 <button type="button" onclick="keluar()" style="width:100%;padding:13px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;">Keluar</button>
@@ -582,6 +585,25 @@ body:not(.masuk) #app-wrap{visibility:hidden}
             <button type="button" onclick="lbkReset()" class="fld" style="width:auto;padding:9px 16px;cursor:pointer;color:#475569;font-weight:700;"><i class="fas fa-rotate-left"></i> Reset</button>
             <button type="button" onclick="closeLemburKalkulator()" style="background:#4f46e5;color:#fff;border:none;padding:9px 16px;border-radius:10px;font-weight:700;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:6px;font-family:inherit;"><i class="fas fa-check"></i> Selesai</button>
         </div>
+    </div>
+</div>
+</div>
+<div id="modal-profil" class="modal-wrap hidden">
+<div class="modal-box">
+    <div class="modal-hdr" style="background:#334155;color:#fff;padding:13px 16px;display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:700;font-size:13px;">Profil</span>
+        <button type="button" onclick="tutupProfil()" aria-label="Tutup" style="background:none;border:none;color:#cbd5e1;cursor:pointer;font-size:17px;">×</button>
+    </div>
+    <div class="modal-form" style="display:flex;flex-direction:column;gap:10px;">
+        <span id="prf-besar" class="prf-bulat" style="width:100px;height:100px;font-size:40px;align-self:center;"></span>
+        <div style="display:flex;gap:8px;">
+            <button type="button" class="fld" style="flex:1;cursor:pointer;text-align:center;" onclick="document.getElementById('prf-file').click()">Pilih foto</button>
+            <button type="button" class="fld" style="flex:1;cursor:pointer;text-align:center;color:#be123c;" onclick="hapusFotoProfil()">Hapus foto</button>
+        </div>
+        <input type="file" id="prf-file" accept="image/*" hidden onchange="pilihFotoProfil(event)">
+        <div><label class="lbl">Nama tampilan</label><input type="text" id="prf-nama" class="fld" maxlength="40"></div>
+        <div><label class="lbl">Username</label><input type="text" id="prf-user" class="fld" readonly style="color:#64748b;"></div>
+        <button type="button" onclick="simpanProfil()" style="width:100%;background:#4f46e5;color:#fff;border:none;padding:11px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;">Simpan profil</button>
     </div>
 </div>
 </div>
@@ -2061,13 +2083,45 @@ function buka(v){
     $('daftarOrang').textContent='';
     daftarNama.forEach(n=>{
       const b=document.createElement('button');b.type='button';b.className='orang';
-      const a=document.createElement('span');a.className='av';a.textContent=n[0];
-      b.append(a,n);b.onclick=()=>bukaPin(n);$('daftarOrang').append(b);
+      const a=document.createElement('span');a.className='av';pasangFoto(a,n);
+      b.append(a,profil(n).nama||n);b.onclick=()=>bukaPin(n);$('daftarOrang').append(b);
     });
   }
 }
+const profil=u=>{try{return JSON.parse(baca('profil_'+u))||{}}catch(e){return {}}};
+function pasangFoto(el,u,foto){
+  const p=profil(u),f=foto===undefined?p.foto:foto;
+  el.style.backgroundImage=f?'url("'+f+'")':'';
+  el.textContent=f?'':(p.nama||u||'?')[0];
+}
+let fotoDraf='';
+const pemilik=()=>baca('lemburan_pemilik')||'';
+function segarkanProfil(){const u=pemilik();pasangFoto($('prf-mini'),u);$('prf-mini-nama').textContent=profil(u).nama||u||'Profil'}
+window.bukaProfil=()=>{
+  const u=pemilik(),p=profil(u);fotoDraf=p.foto||'';
+  $('prf-nama').value=p.nama||u;$('prf-user').value=u;pasangFoto($('prf-besar'),u);
+  $('modal-profil').classList.remove('hidden');document.body.classList.add('modal-open');
+};
+window.tutupProfil=()=>{$('modal-profil').classList.add('hidden');document.body.classList.remove('modal-open')};
+window.hapusFotoProfil=()=>{fotoDraf='';pasangFoto($('prf-besar'),pemilik(),'')};
+window.pilihFotoProfil=e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas'),s=Math.min(img.width,img.height);c.width=c.height=256;
+    c.getContext('2d').drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,256,256);
+    fotoDraf=c.toDataURL('image/jpeg',0.85);URL.revokeObjectURL(url);pasangFoto($('prf-besar'),pemilik(),fotoDraf);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);toast('Foto tidak bisa dibaca, pilih gambar lain','error')};
+  img.src=url;
+};
+window.simpanProfil=()=>{
+  try{localStorage.setItem('profil_'+pemilik(),JSON.stringify({nama:$('prf-nama').value.trim(),foto:fotoDraf}))}
+  catch(e){toast('Gagal menyimpan profil (penyimpanan HP penuh/nonaktif)','error');return}
+  segarkanProfil();tutupProfil();toast('Profil disimpan','success');
+};
 function titik(){[...$('titik').children].forEach((d,i)=>d.className=i<isi.length?'isi':'')}
-function bukaPin(n){pilih=n;isi='';$('halo').textContent=n;$('foto').textContent=n[0];$('pesanPin').textContent='';titik();buka('pin')}
+function bukaPin(n){pilih=n;isi='';$('halo').textContent=profil(n).nama||n;pasangFoto($('foto'),n);$('pesanPin').textContent='';titik();buka('pin')}
 async function minta(fn,args,pesan){
   if(!isGAS()){pesan.textContent='API_URL belum diisi di index.html.';return}
   sibuk=true;$('aksi').disabled=true;pesan.textContent='Memeriksa…';
@@ -2083,7 +2137,7 @@ async function minta(fn,args,pesan){
     daftarNama=[h.username,...daftarNama.filter(n=>n!==h.username)];
     tulis('lemburan_users',JSON.stringify(daftarNama));
     $('login').hidden=true;document.body.classList.add('masuk');
-    renderLembur();loadAll(true);muatPengaturanLemburDariServer();
+    segarkanProfil();renderLembur();loadAll(true);muatPengaturanLemburDariServer();
   }catch(e){pesan.textContent=e.message}
   finally{sibuk=false;$('aksi').disabled=false}
 }
