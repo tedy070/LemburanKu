@@ -546,6 +546,11 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
 #minta-wa{position:fixed;inset:0;z-index:8900;background:#0f172a80;display:flex;align-items:center;justify-content:center;padding:16px}
 #minta-wa form{width:100%;max-width:380px;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:22px;padding:20px;color:#0f172a}
 </style>
+<style>
+#tanya-push{position:fixed;inset:0;z-index:9000;background:#0f172a80;display:flex;align-items:center;justify-content:center;padding:16px}
+#tanya-push>div{width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;background:#fff;border-radius:22px;padding:20px;text-align:center;font-size:13px;line-height:1.6;color:#64748b}
+#tanya-push b{font-size:16px;color:#0f172a}
+</style>
 </head>
 <body>
 <div id="panduan" hidden><div role="dialog" aria-label="Tambahkan ke Layar Utama"><b class="judul-panduan">Tambahkan ke Layar Utama</b>
@@ -722,7 +727,7 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
 <details class="menu"><summary><span><b>Font aplikasi</b><span id="m-font">Font judul dan teks</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi"><label style="font-size:11px;color:#64748b;">Font judul (header)<select id="pilih-fj" style="display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#0f172a;font-size:16px;"></select></label><label style="font-size:11px;color:#64748b;">Font teks biasa<select id="pilih-ft" style="display:block;width:100%;margin-top:4px;padding:11px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#0f172a;font-size:16px;"></select></label><div style="border:1px dashed #cbd5e1;border-radius:10px;padding:14px;text-align:center;background:#f8fafc;"><div style="font-size:10px;color:#94a3b8;">Pratinjau</div><div id="pratinjau-fj" style="font-size:24px;font-weight:800;color:var(--a);">LemburanKu</div><div id="pratinjau-ft" style="font-size:13px;color:#475569;line-height:1.6;">Lembur hari ini 2,5 jam. Estimasi Rp 75.000.</div></div><button type="button" id="terapkan-font" style="padding:12px;border:0;border-radius:10px;background:var(--a);color:#fff;font:inherit;font-weight:800;cursor:pointer;">Terapkan</button></div></details>
 <button type="button" onclick="keluar()" style="width:100%;padding:13px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;">Keluar</button>
 <div id="pref-status" style="font-size:11px;color:#64748b;text-align:center;"></div>
-<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div class="judul" style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.27.0 · 30 Des 2026 · 14:38 WIB · Lupa PIN dan Info Update</div>
+<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div class="judul" style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.28.0 · 30 Des 2026 · 20:09 WIB · push pengingat lembur</div>
 </div></div>
 </div></main>
 <nav id="app-nav">
@@ -900,7 +905,7 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
         <img id="prf-banner" alt="Pratinjau banner" hidden style="width:100%;border-radius:12px;">
         <div><label class="lbl">Nama tampilan</label><input type="text" id="prf-nama" class="fld" maxlength="40"></div>
         <div><label class="lbl">Username</label><input type="text" id="prf-user" class="fld" readonly style="color:#64748b;"></div>
-        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;"><div><label class="lbl">Nomor WhatsApp</label><input type="tel" id="prf-wa" class="fld" inputmode="tel" placeholder="0812 3456 7890"><small class="wa-ingat">⚠️ Pastikan nomor benar dan aktif. Dipakai saat lupa PIN.</small></div><div id="prf-wa-pin-baris"><label class="lbl">PIN (untuk mengganti nomor)</label><input type="password" id="prf-wa-pin" class="fld" inputmode="numeric" maxlength="4"></div><button type="button" class="fld" id="prf-wa-simpan" style="cursor:pointer;text-align:center;">Simpan nomor</button></div>
+        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;"><div><label class="lbl">Nomor WhatsApp</label><input type="tel" id="prf-wa" class="fld" inputmode="tel" placeholder="0812 3456 7890"><small class="wa-ingat">⚠️ Pastikan nomor benar dan aktif. Dipakai saat lupa PIN.</small></div><div id="prf-wa-pin-baris"><label class="lbl">PIN (isi hanya jika mengganti nomor)</label><input type="password" id="prf-wa-pin" class="fld" inputmode="numeric" maxlength="4"></div></div>
         <button type="button" onclick="simpanProfil()" style="width:100%;background:var(--a);color:#fff;border:none;padding:11px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;">Simpan profil</button>
     </div>
 </div>
@@ -2559,10 +2564,12 @@ Object.entries(WARNA).forEach(([nama,w])=>{
   };
   $('tema-pilih').append(b);
 });
-window.simpanProfil=()=>{
+window.simpanProfil=async()=>{
   try{localStorage.setItem('profil_'+pemilik(),JSON.stringify({nama:$('prf-nama').value.trim(),foto:fotoDraf,banner:bannerDraf}))}
   catch(e){toast('Gagal menyimpan profil (penyimpanan HP penuh/nonaktif)','error');return}
-  segarkanProfil();tutupProfil();toast('Profil disimpan','success');
+  segarkanProfil();
+  if(!await simpanNomor())return; // pop up tetap terbuka supaya bisa diperbaiki
+  tutupProfil();toast('Profil disimpan','success');
 };
 function titik(){[...$('titik').children].forEach((d,i)=>d.className=i<isi.length?'isi':'')}
 function bukaPin(n){pilih=n;isi='';$('halo').textContent=profil(n).nama||n;pasangFoto($('foto'),n);$('pesanPin').textContent='';titik();buka('pin')}
@@ -2584,7 +2591,7 @@ async function minta(fn,args,pesan){
     $('menu-riwayat').hidden=h.pemilik!==true;
     akunPemilik=h.pemilik===true;$('menu-reset').hidden=!akunPemilik;
     if(h.punyaWa===false)setTimeout(mintaWa,5000); // server yang menentukan pemilik
-    segarkanProfil();tampilAntre();lemburData=gabungAntrean(lemburData.length?lemburData:(loadLocalCache()||{}).lemburData||[]);renderLembur();loadAll(true);sambut();angkaLonceng();muatPreferensi();muatReset();setTimeout(ajakNotif,500);muatPengaturanLemburDariServer();
+    segarkanProfil();tampilAntre();lemburData=gabungAntrean(lemburData.length?lemburData:(loadLocalCache()||{}).lemburData||[]);renderLembur();loadAll(true);sambut();angkaLonceng();muatPreferensi();muatReset();sinkronPush();setTimeout(ajakNotif,500);muatPengaturanLemburDariServer();
   }catch(e){pesan.textContent=e.message}
   finally{sibuk=false;$('aksi').disabled=false}
 }
@@ -2628,6 +2635,7 @@ $('login').addEventListener('touchend',e=>{if(awalY!==null&&e.changedTouches[0].
 const bisaNotif=()=>'serviceWorker' in navigator&&'Notification' in window;
 if(bisaNotif())navigator.serviceWorker.register('sw.js').catch(()=>{});
 function tampilNotif(){
+  setTimeout(sinkronPush,0);
   const t=$('notif-tombol'),k=$('notif-status');
   const aktif=bisaNotif()&&Notification.permission==='granted'&&baca('notif')==='1';
   t.hidden=!bisaNotif()||Notification.permission==='denied';
@@ -2652,6 +2660,8 @@ window.notifLembur=async e=>{
 tampilNotif();
 // ── Info Update: tambahkan versi terbaru di urutan paling atas ──
 const INFO=[
+  ['v1.28.0','30 Des 2026','Pengingat lembur',['Terima pengingat saat ada lembur','Aktifkan lewat Pengaturan, Notifikasi']],
+  ['v1.27.1','30 Des 2026','Edit profil lebih ringkas',['Nomor WhatsApp ikut tersimpan lewat Simpan profil','Kolom PIN langsung tampil']],
   ['v1.27.0','30 Des 2026','Lupa PIN dan Info Update',['Minta reset PIN langsung dari aplikasi','Tombol mata untuk melihat PIN','Tab Info Update di lonceng']],
   ['v1.26.0','30 Des 2026','Perkenalan untuk user baru',['Tiga slide pengenalan aplikasi']],
   ['v1.24.0','30 Des 2026','Video tutorial Layar Utama',['Panduan bergerak untuk iPhone dan Android']],
@@ -2771,14 +2781,25 @@ function mintaWa(){
     catch(err){toast(err.message,'error')}
   };
 }
+let waAwal='';
 async function muatWa(){
-  const i=$('prf-wa'),baris=$('prf-wa-pin-baris');i.value='';baris.hidden=true;$('prf-wa-pin').value='';
-  try{const r=await gsCall('ambilWa');if(r&&r.wa){i.value=r.wa.replace(/^62/,'0');baris.hidden=false}}catch(e){}
+  const i=$('prf-wa'),u=pemilik();waAwal=baca('wa_'+u)||'';i.value=waAwal;$('prf-wa-pin').value='';
+  try{
+    const r=await gsCall('ambilWa');if(!r||r.status!=='success')return;
+    const n=r.wa?r.wa.replace(/^62/,'0'):'';
+    if(i.value===waAwal)i.value=n; // jangan menimpa yang sedang diketik
+    waAwal=n;tulis('wa_'+u,n);
+  }catch(e){}
 }
-$('prf-wa-simpan').onclick=async()=>{
-  try{await gsCall('simpanWa',$('prf-wa').value,$('prf-wa-pin').value);toast('Nomor tersimpan','success');muatWa()}
-  catch(e){toast(e.message,'error')}
-};
+// dipanggil oleh Simpan profil; false = nomor gagal disimpan
+async function simpanNomor(){
+  const n=$('prf-wa').value.trim();
+  if(!n||n===waAwal)return true;
+  const pin=$('prf-wa-pin').value;
+  if(waAwal&&!/^\d{4}$/.test(pin)){toast('Isi PIN untuk mengganti nomor','error');$('prf-wa-pin').focus();return false}
+  try{await gsCall('simpanWa',n,pin);waAwal=n;tulis('wa_'+pemilik(),n);return true}
+  catch(e){toast(e.message,'error');return false}
+}
 
 // ── Ajakan aktifkan notifikasi (sekali per HP) ──
 function ajakNotif(){
@@ -2900,6 +2921,48 @@ setInterval(kirimPref,3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)kirimPref()});
 // iPhone hanya mengizinkan suara setelah ada sentuhan: siapkan sejak ketukan pertama
 document.addEventListener('pointerdown',()=>{try{if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}},true);
+// ── Push lewat Firebase. Kedua kunci ini publik ──
+const FIREBASE={apiKey:'AIzaSyAmiPmFWgHnvLqNVNaykgrk1gkmaVyd1Go',authDomain:'portofolio-tedi.firebaseapp.com',projectId:'portofolio-tedi',storageBucket:'portofolio-tedi.firebasestorage.app',messagingSenderId:'435243696299',appId:'1:435243696299:web:62632334479656070437ee'};
+const VAPID='BDRyzBWIR6-L5qy-APAQYb2K6-IOQAcdWGlG9fxDNJkA09sfpLA2-hxxzTO0y_hJRkod1mwYV3qgoSO8Nhk6gDw';
+const muatSkrip=src=>new Promise((ok,gagal)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>gagal(new Error('Gagal memuat Firebase'));document.head.append(e)});
+let messaging=null;
+async function sinkronPush(){
+  if(!sesi||!bisaNotif())return;
+  const lama=baca('push_token');
+  try{
+    if(Notification.permission!=='granted'||baca('notif')!=='1'){
+      if(lama){await gsCall('hapusToken',lama);tulis('push_token','')}
+      return;
+    }
+    if(!messaging){
+      if(!window.firebase){
+        const dasar='https://www.gstatic.com/firebasejs/10.14.1/firebase-';
+        await muatSkrip(dasar+'app-compat.js');await muatSkrip(dasar+'messaging-compat.js');
+      }
+      if(!firebase.apps.length)firebase.initializeApp(FIREBASE);
+      messaging=firebase.messaging();
+    }
+    const token=await messaging.getToken({vapidKey:VAPID,serviceWorkerRegistration:await navigator.serviceWorker.ready});
+    if(token){await gsCall('simpanToken',token);tulis('push_token',token)}
+  }catch(e){console.warn('push:',e.message)}
+}
+// Hanya pemilik: tanya dulu setelah lembur baru tersimpan di server
+async function tanyaPush(lembur){
+  const n=new Date(),hariIni=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');
+  if(!akunPemilik||!navigator.onLine||!(lembur.tanggal>=hariIni)||antre.some(x=>x.id===lembur.id))return;
+  $('tanya-push')?.remove();
+  const w=buat('div'),k=buat('div'),ya=buat('button','antre-tombol','Kirim notifikasi'),tidak=buat('button','reset-tolak','Tidak usah');
+  w.id='tanya-push';k.setAttribute('role','dialog');ya.type=tidak.type='button';
+  k.append(buat('b','','Kirim pengingat ke user lain?'),buat('div','','“Ada lembur tanggal '+lembur.tanggal.split('-').reverse().join('/')+'. Jangan lupa catat lembur Anda.”'),ya,tidak);
+  w.append(k);document.body.append(w);
+  tidak.onclick=()=>w.remove();
+  ya.onclick=async()=>{
+    ya.disabled=true;
+    try{const r=await gsCall('kirimPengingat',lembur.tanggal);toast(r.terkirim?'Pengingat terkirim ke '+r.terkirim+' HP':'Belum ada user yang perlu diingatkan','success')}
+    catch(e){toast(e.message,'error')}
+    w.remove();
+  };
+}
 // ── Notifikasi selamat datang ──
 function sambut(){
   const u=pemilik(),jam=new Date().getHours(),n=document.createElement('div'),f=document.createElement('span'),d=document.createElement('div'),j=document.createElement('b'),r=document.createElement('span');
@@ -2955,7 +3018,7 @@ window.antreTambah=(fn,arg,lama)=>{
   simpanAntre();
   if(fn==='simpanLembur'){catatNotif(arg);notifLembur(arg)}
   if(!navigator.onLine){setSync('error');toast('Offline: data masuk antrean kirim','info');return}
-  setSync('saving');kirimAntrean().then(()=>setSync(antre.length?'error':'ok'));
+  setSync('saving');kirimAntrean().then(()=>{setSync(antre.length?'error':'ok');if(fn==='simpanLembur')tanyaPush(arg)});
 };
 async function proses(){
   const macet=new Set();
