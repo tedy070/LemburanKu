@@ -716,6 +716,11 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
 </div>
 <div id="view-pengaturan" class="content-view hidden"><div style="display:flex;flex-direction:column;gap:8px;">
 <div style="display:flex;flex-direction:column;align-items:center;text-align:center;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:22px 16px;"><span id="prf-mini" class="prf-bulat" role="img" aria-label="Foto profil" style="width:104px;height:104px;font-size:42px;"></span><div id="prf-mini-nama" style="font-size:18px;font-weight:800;color:#0f172a;margin-top:12px;overflow-wrap:anywhere;">Profil</div><div id="prf-mini-user" style="font-size:12px;color:#64748b;margin-top:2px;"></div><button type="button" onclick="bukaProfil()" style="margin-top:14px;min-height:44px;padding:0 28px;border:0;border-radius:22px;background:var(--a);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;">Edit profil</button></div>
+<details class="menu"><summary><span><b>Nilai dan Saran</b><span>Beri bintang dan masukan</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi">
+<div id="nilai-bintang" role="group" aria-label="Nilai aplikasi" style="display:flex;justify-content:space-between"></div>
+<label class="lbl" for="nilai-saran">Saran Anda (opsional)</label><textarea id="nilai-saran" class="fld" rows="4" maxlength="300" placeholder="Tulis saran untuk aplikasi"></textarea>
+<button type="button" id="nilai-kirim" class="antre-tombol">Kirim</button></div></details>
+<details class="menu" id="menu-kotak" hidden><summary><span><b>Kotak Masuk</b><span>Khusus pemilik aplikasi</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi"><div id="kotak-isi"></div></div></details>
 <details class="menu" id="menu-reset" hidden><summary><span><b>Permintaan reset PIN</b><span id="reset-ringkas">Khusus pemilik aplikasi</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi"><div id="reset-isi"></div></div></details>
 <details class="menu" id="menu-riwayat" hidden><summary><span><b>Riwayat login</b><span>Khusus pemilik aplikasi</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi"><div id="riwayat-isi"></div></div></details>
 <details class="menu"><summary><span><b>Antrean kirim</b><span id="antre-ringkas">Tidak ada data menunggu</span></span><i aria-hidden="true">›</i></summary><div class="menu-isi"><div id="antre-daftar"></div><button type="button" id="antre-kirim" class="antre-tombol" hidden>Kirim sekarang</button></div></details>
@@ -905,7 +910,7 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
         <img id="prf-banner" alt="Pratinjau banner" hidden style="width:100%;border-radius:12px;">
         <div><label class="lbl">Nama tampilan</label><input type="text" id="prf-nama" class="fld" maxlength="40"></div>
         <div><label class="lbl">Username</label><input type="text" id="prf-user" class="fld" readonly style="color:#64748b;"></div>
-        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;"><div><label class="lbl">Nomor WhatsApp</label><input type="tel" id="prf-wa" class="fld" inputmode="tel" placeholder="0812 3456 7890"><small class="wa-ingat">⚠️ Pastikan nomor benar dan aktif. Dipakai saat lupa PIN.</small></div><div id="prf-wa-pin-baris"><label class="lbl">PIN (isi hanya jika mengganti nomor)</label><input type="password" id="prf-wa-pin" class="fld" inputmode="numeric" maxlength="4"></div></div>
+        <div style="border-top:1px solid #e2e8f0;padding-top:10px;display:flex;flex-direction:column;gap:8px;"><div><label class="lbl">Nomor WhatsApp</label><input type="tel" id="prf-wa" class="fld" inputmode="tel" placeholder="0812-3456-7890"><small class="wa-ingat">⚠️ Pastikan nomor benar dan aktif. Dipakai saat lupa PIN.</small></div><div id="prf-wa-pin-baris"><label class="lbl">PIN (isi hanya jika mengganti nomor)</label><input type="password" id="prf-wa-pin" class="fld" inputmode="numeric" maxlength="4"></div></div>
         <button type="button" onclick="simpanProfil()" style="width:100%;background:var(--a);color:#fff;border:none;padding:11px;border-radius:10px;font:inherit;font-weight:800;cursor:pointer;">Simpan profil</button>
     </div>
 </div>
@@ -2013,6 +2018,7 @@ async function doDeleteLembur(id){
     renderLembur();
     sound('ok');toast('Lembur dihapus','success');
     antreTambah('hapusLembur',id,lama);
+    notifHapus(lama);
 }
 
 // ── Modal Detail Lembur (popup ringkasan, muncul saat tanggal diklik) ──
@@ -2589,7 +2595,7 @@ async function minta(fn,args,pesan){
     tulis('lemburan_users',JSON.stringify(daftarNama));
     $('login').hidden=true;document.body.classList.add('masuk');
     $('menu-riwayat').hidden=h.pemilik!==true;
-    akunPemilik=h.pemilik===true;$('menu-reset').hidden=!akunPemilik;
+    akunPemilik=h.pemilik===true;$('menu-reset').hidden=!akunPemilik;$('menu-kotak').hidden=!akunPemilik;isiBintang(0);$('nilai-saran').value='';$('kotak-isi').textContent='';
     if(h.punyaWa===false)setTimeout(mintaWa,5000); // server yang menentukan pemilik
     segarkanProfil();tampilAntre();lemburData=gabungAntrean(lemburData.length?lemburData:(loadLocalCache()||{}).lemburData||[]);renderLembur();loadAll(true);sambut();angkaLonceng();muatPreferensi();muatReset();sinkronPush();setTimeout(ajakNotif,500);muatPengaturanLemburDariServer();
   }catch(e){pesan.textContent=e.message}
@@ -2657,9 +2663,18 @@ window.notifLembur=async e=>{
       body:dateID(e.tanggal)+' · '+e.jamMulai+'–'+e.jamSelesai+' · '+(+e.totalJam||0).toLocaleString('id-ID',{maximumFractionDigits:1})+' jam\nEstimasi: Rp '+Math.round(+e.totalUpah||0).toLocaleString('id-ID')});
   }catch(err){}
 };
+window.notifHapus=async e=>{
+  if(!e||!bisaNotif()||Notification.permission!=='granted'||baca('notif')!=='1')return;
+  try{
+    const reg=await navigator.serviceWorker.ready;
+    await reg.showNotification('Lembur dihapus 🗑️',{tag:'lembur-'+e.id,icon:'icon-180.png',
+      body:dateID(e.tanggal)+' · '+e.jamMulai+'–'+e.jamSelesai});
+  }catch(err){}
+};
 tampilNotif();
 // ── Info Update: tambahkan versi terbaru di urutan paling atas ──
 const INFO=[
+  ['v1.29.0','30 Des 2026','Nilai dan Saran',['Beri bintang dan saran lewat Pengaturan','Notifikasi saat lembur dihapus']],
   ['v1.28.0','30 Des 2026','Pengingat lembur',['Terima pengingat saat ada lembur','Aktifkan lewat Pengaturan, Notifikasi']],
   ['v1.27.1','30 Des 2026','Edit profil lebih ringkas',['Nomor WhatsApp ikut tersimpan lewat Simpan profil','Kolom PIN langsung tampil']],
   ['v1.27.0','30 Des 2026','Lupa PIN dan Info Update',['Minta reset PIN langsung dari aplikasi','Tombol mata untuk melihat PIN','Tab Info Update di lonceng']],
@@ -2731,6 +2746,47 @@ window.lupaSimpan=async e=>{
   tombol.disabled=false;
 };
 
+// ── Nilai dan Saran ──
+let nilai=0;
+function isiBintang(n){
+  nilai=n;
+  [...$('nilai-bintang').children].forEach((b,i)=>{b.textContent=i<n?'★':'☆';b.setAttribute('aria-pressed',i<n)});
+}
+for(let n=1;n<=5;n++){
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',n+' bintang');
+  b.style.cssText='min-width:48px;min-height:48px;border:0;background:none;cursor:pointer;font-size:34px;color:#b45309';
+  b.onclick=()=>isiBintang(n);$('nilai-bintang').append(b);
+}
+isiBintang(0);
+$('nilai-kirim').onclick=async e=>{
+  if(!nilai){toast('Pilih jumlah bintang dulu','error');return}
+  const t=e.target;t.disabled=true;
+  try{
+    const r=await gsCall('kirimNilai',nilai,$('nilai-saran').value.trim());
+    if(!r||r.status!=='success')throw new Error((r&&r.message)||'Gagal mengirim.');
+    isiBintang(0);$('nilai-saran').value='';toast('Terima kasih atas masukannya','success');
+  }catch(err){toast(err.message,'error')}
+  t.disabled=false;
+};
+async function muatKotak(){
+  if(!akunPemilik)return;
+  const k=$('kotak-isi');k.textContent='Memuat…';
+  try{
+    const data=await gsCall('daftarNilai');
+    if(!Array.isArray(data))throw new Error((data&&data.message)||'Jawaban server tidak valid');
+    k.textContent=data.length?'':'Belum ada masukan.';
+    data.forEach(x=>{
+      const d=buat('div','reset-kartu'),kiri=buat('div'),kanan=buat('div');
+      d.style.flexDirection='row';
+      kiri.style.cssText='width:90px;flex:none;border-right:1px solid #e2e8f0';
+      kanan.style.cssText='flex:1;min-width:0;white-space:pre-wrap';
+      kiri.append(buat('div','','★'.repeat(x.nilai)+'☆'.repeat(5-x.nilai)),buat('b','',x.nilai+'/5'));
+      kanan.append(buat('b','','@'+x.username),buat('div','',x.saran||'Tanpa saran'),buat('small','',new Date(x.waktu).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})));
+      d.append(kiri,kanan);k.append(d);
+    });
+  }catch(e){k.textContent='Belum bisa memuat: '+e.message}
+}
+$('menu-kotak').querySelector('summary').addEventListener('click',muatKotak);
 // ── Lupa PIN (sisi admin) ──
 async function muatReset(){
   if(!akunPemilik)return;
@@ -2782,11 +2838,19 @@ function mintaWa(){
   };
 }
 let waAwal='';
+// Nomor WA ditampilkan per 4 angka: 0812-3456-7890
+const fmtWa=v=>(v.trim().startsWith('+')?'+':'')+(v.replace(/\D/g,'').slice(0,15).match(/.{1,4}/g)||[]).join('-');
+$('prf-wa').addEventListener('input',e=>{
+  const i=e.target,depan=i.value.slice(0,i.selectionStart).replace(/\D/g,'').length;
+  i.value=fmtWa(i.value);
+  let p=0,n=0;while(p<i.value.length&&n<depan)if(/\d/.test(i.value[p++]))n++;
+  i.setSelectionRange(p,p); // kursor tetap di tempatnya
+});
 async function muatWa(){
-  const i=$('prf-wa'),u=pemilik();waAwal=baca('wa_'+u)||'';i.value=waAwal;$('prf-wa-pin').value='';
+  const i=$('prf-wa'),u=pemilik();waAwal=fmtWa(baca('wa_'+u)||'');i.value=waAwal;$('prf-wa-pin').value='';
   try{
     const r=await gsCall('ambilWa');if(!r||r.status!=='success')return;
-    const n=r.wa?r.wa.replace(/^62/,'0'):'';
+    const n=r.wa?fmtWa(r.wa.replace(/^62/,'0')):'';
     if(i.value===waAwal)i.value=n; // jangan menimpa yang sedang diketik
     waAwal=n;tulis('wa_'+u,n);
   }catch(e){}
