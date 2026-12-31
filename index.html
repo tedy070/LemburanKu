@@ -768,7 +768,7 @@ html[data-kaca] .notif-daftar>div{background:color-mix(in srgb,#fff var(--kabut)
 <button type="button" class="grup-atur" style="justify-content:center;font-weight:800;min-height:48px;margin-bottom:10px" onclick="mulaiTur()">Jelajahi aplikasi</button>
 <button type="button" onclick="keluar()" style="width:100%;padding:13px;background:#fff1f2;color:#be123c;border:1px solid #fecdd3;border-radius:14px;font:inherit;font-weight:800;cursor:pointer;">Keluar</button>
 <div id="pref-status" style="font-size:11px;color:#64748b;text-align:center;"></div>
-<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div class="judul" style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.37.0 · 31 Des 2026 · pilihan menit istirahat</div>
+<div id="versi-kartu" style="margin-top:12px;padding:16px;text-align:center;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-size:12px;line-height:1.6;color:#64748b;"><div class="judul" style="font-weight:800;color:#475569;">LemburanKu by Tedy</div>Versi v1.38.0 · 31 Des 2026 · notifikasi akun baru</div>
 </div></div>
 </div></main>
 <nav id="app-nav">
@@ -2627,6 +2627,18 @@ async function muatRiwayat(){
   }catch(e){k.textContent='Riwayat belum bisa dimuat: '+e.message}
 }
 $('menu-riwayat').querySelector('summary').addEventListener('click',muatRiwayat);
+// Notifikasi akun baru diketuk: buka Khusus Pemilik → Riwayat login
+function bukaDariNotif(){
+  let coba=0;const t=setInterval(()=>{
+    if(++coba>120)return clearInterval(t); // menunggu login, paling lama 1 menit
+    if(!akunPemilik||!window.modeAtur)return;
+    clearInterval(t);
+    document.querySelector('.nav-btn[data-target="pengaturan"]').click();
+    modeAtur('pemilik');$('menu-riwayat').open=true;muatRiwayat();
+  },500);
+}
+if(location.hash==='#riwayat'){history.replaceState(null,'',location.pathname+location.search);bukaDariNotif()}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='riwayat')bukaDariNotif()});
 // ── Menu dengan halaman sendiri ──
 const atur=$('view-pengaturan'),sub=document.createElement('div');
 sub.id='view-sub';sub.className='content-view hidden';
@@ -2695,7 +2707,7 @@ window.lgKirim=e=>{
   if(mode==='daftar'&&$('reg-nama').value.trim().length<3){m.textContent='Isi nama lengkap, minimal 3 huruf.';return}
   if(mode==='daftar'&&p!==$('p2').value){m.textContent='PIN ulangan tidak sama.';return}
   if(mode==='daftar'&&!/^(\+?62|0)8[0-9 -]{7,15}$/.test($('wa').value.trim())){m.textContent='Isi nomor WhatsApp yang benar, contoh 081234567890.';return}
-  minta(mode,mode==='daftar'?[u,p,$('kode').value.trim(),$('wa').value.trim()]:[u,p],m);
+  minta(mode,mode==='daftar'?[u,p,$('kode').value.trim(),$('wa').value.trim(),$('reg-nama').value.trim()]:[u,p],m);
 };
 async function tekan(k){
   if(sibuk)return;
@@ -2762,6 +2774,7 @@ window.notifHapus=async e=>{
 tampilNotif();
 // ── Info Update: tambahkan versi terbaru di urutan paling atas ──
 const INFO=[
+  ['v1.38.0','31 Des 2026','Akun Baru',['Pemilik aplikasi mendapat notifikasi saat ada akun baru']],
   ['v1.37.0','31 Des 2026','Isi Banyak Tanggal',['Jam selesai bawaan menjadi 19.30','Pilihan cepat menit istirahat']],
   ['v1.36.2','31 Des 2026','Perbaikan',['Tombol Layar Utama tidak lagi berkedip saat aplikasi dibuka']],
   ['v1.36.1','31 Des 2026','Perbaikan',['Latar Liquid Glass tidak lagi terputus']],
